@@ -1,0 +1,8 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.1.0
+Date: 2026-12-17
+  Features:
+    - Twelve alien enemies, three on each Space Age planet: Cinder Mite, Emberwing and Magma Wyrm on Vulcanus; Mire Skitterer, Bloat Fly and Mire Stalker on Gleba; Scrap Skitter, Arc Wraith and Scrap Mimic on Fulgora; Rime Crawler, Shard Harrier and Glacier Hulk on Aquilo.
+    - Each creature has a calm and a mad state. Mad ones glow hotter, attack and move a little faster, and carry an agitated voice. Bosses sound a warning before they break out.
+    - Raids on bases where players are, stronger with evolution and with the pollution where they strike (spores on Gleba). Map settings set how often raids come and which planets get them.
+    - Other mods can host the creatures through the awe-host-rules mod-data and the awe and awe-host remote interfaces.

@@ -1,0 +1,9 @@
+{
+  "name": "awe-mp-world",
+  "version": "0.1.0",
+  "title": "AWE MP test world (dev only)",
+  "author": "bits-orio",
+  "description": "Dev-only world for dev/run-mp.sh: keeps Alien Wildlife Enemies out on several planets so a client joins mid-action. Never released.",
+  "factorio_version": "2.1",
+  "dependencies": ["alien-wildlife-enemies"]
+}

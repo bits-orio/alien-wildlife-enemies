@@ -1,0 +1,9 @@
+{
+  "name": "awe-film",
+  "version": "0.1.0",
+  "title": "AWE filming rig (dev only)",
+  "author": "bits-orio",
+  "description": "Dev-only mod for dev/rig.sh: builds a small base on a planet, runs the calm, mad, boss timeline, takes stills. Never released.",
+  "factorio_version": "2.1",
+  "dependencies": ["alien-wildlife-enemies"]
+}

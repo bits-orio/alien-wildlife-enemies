@@ -1,0 +1,9 @@
+{
+  "name": "awe-test",
+  "version": "0.1.0",
+  "title": "AWE test suite (dev only)",
+  "author": "bits-orio",
+  "description": "Dev-only test mod for dev/run-tests.sh: open-world Space Age checks of Alien Wildlife Enemies on every planet. Never released.",
+  "factorio_version": "2.1",
+  "dependencies": ["alien-wildlife-enemies"]
+}
