@@ -4,9 +4,9 @@
 -- Parts have dirs; `lip` is the rubble rim (front over the body, back under it).
 return {
     dir = "__alien-wildlife-enemies__/graphics/hd/wyrm/",
-    ["head"] = { dirs = 48, poses = 2, width = 552, height = 432, scale = 0.25, shift = { 0.0, -0.1867 }, glow_width = 276, glow_height = 216, glow_scale = 0.5, shadow_width = 303, shadow_height = 197, shadow_scale = 0.5, shadow_shift = { 0.2797, -0.0078 }, shadow_dirs = 24, line_length = 8 },
-    ["body-a"] = { dirs = 48, poses = 1, width = 398, height = 318, scale = 0.25, shift = { -0.002, -0.2102 }, glow_width = 199, glow_height = 159, glow_scale = 0.5, shadow_width = 223, shadow_height = 144, shadow_scale = 0.5, shadow_shift = { 0.3125, 0.0 }, shadow_dirs = 24, line_length = 8 },
-    ["body-b"] = { dirs = 48, poses = 1, width = 420, height = 342, scale = 0.25, shift = { 0.0059, -0.2086 }, glow_width = 210, glow_height = 171, glow_scale = 0.5, shadow_width = 241, shadow_height = 151, shadow_scale = 0.5, shadow_shift = { 0.3125, -0.0078 }, shadow_dirs = 24, line_length = 8 },
-    ["tail"] = { dirs = 48, poses = 1, width = 402, height = 304, scale = 0.25, shift = { -0.002, -0.2492 }, glow_width = 201, glow_height = 152, glow_scale = 0.5, shadow_width = 211, shadow_height = 146, shadow_scale = 0.5, shadow_shift = { 0.3594, 0.0 }, shadow_dirs = 24, line_length = 8 },
-    lip = { front = { width = 607, height = 270, scale = 0.25, shift = { -0.0117, 0.7207 } }, back = { width = 717, height = 589, scale = 0.25, shift = { 0.0, -0.25 } } },
+    ["head"] = { dirs = 48, poses = 2, width = 276, height = 216, scale = 0.5, shift = { 0.0, -0.1867 }, glow_width = 276, glow_height = 216, glow_scale = 0.5, shadow_width = 303, shadow_height = 197, shadow_scale = 0.5, shadow_shift = { 0.2797, -0.0078 }, shadow_dirs = 24, line_length = 8 },
+    ["body-a"] = { dirs = 48, poses = 1, width = 199, height = 159, scale = 0.5, shift = { -0.002, -0.2102 }, glow_width = 199, glow_height = 159, glow_scale = 0.5, shadow_width = 223, shadow_height = 144, shadow_scale = 0.5, shadow_shift = { 0.3125, 0.0 }, shadow_dirs = 24, line_length = 8 },
+    ["body-b"] = { dirs = 48, poses = 1, width = 210, height = 171, scale = 0.5, shift = { 0.0059, -0.2086 }, glow_width = 210, glow_height = 171, glow_scale = 0.5, shadow_width = 241, shadow_height = 151, shadow_scale = 0.5, shadow_shift = { 0.3125, -0.0078 }, shadow_dirs = 24, line_length = 8 },
+    ["tail"] = { dirs = 48, poses = 1, width = 201, height = 152, scale = 0.5, shift = { -0.002, -0.2492 }, glow_width = 201, glow_height = 152, glow_scale = 0.5, shadow_width = 211, shadow_height = 146, shadow_scale = 0.5, shadow_shift = { 0.3594, 0.0 }, shadow_dirs = 24, line_length = 8 },
+    lip = { front = { width = 304, height = 135, scale = 0.5, shift = { -0.0117, 0.7207 } }, back = { width = 359, height = 295, scale = 0.5, shift = { 0.0, -0.25 } } },
 }

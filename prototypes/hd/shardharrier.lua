@@ -3,12 +3,12 @@
 -- shadow 64 px per tile at scale 0.5). shift is relative to the unit's
 -- ground position; dir is the folder of the files (prototypes/aquilo.lua).
 return {
-    run = { filenames = { "run-1.png", "run-2.png", "run-3.png", "run-4.png" }, width = 526, height = 505, line_length = 7, lines_per_file = 8, direction_count = 16, frame_count = 12, shift = { 0, -1.2386 }, scale = 0.25, dir = "__alien-wildlife-enemies__/graphics/hd/shardharrier/" },
+    run = { filenames = { "run-1.png", "run-2.png", "run-3.png", "run-4.png" }, width = 263, height = 253, line_length = 7, lines_per_file = 8, direction_count = 16, frame_count = 12, shift = { 0, -1.2386 }, scale = 0.5, dir = "__alien-wildlife-enemies__/graphics/hd/shardharrier/" },
     run_glow = { filenames = { "run-glow-1.png", "run-glow-2.png" }, width = 322, height = 302, line_length = 12, lines_per_file = 13, direction_count = 16, frame_count = 12, shift = { 0, -1.2855 }, scale = 0.5, dir = "__alien-wildlife-enemies__/graphics/hd/shardharrier/" },
     run_shadow = { filenames = { "run-shadow.png" }, width = 365, height = 190, line_length = 11, lines_per_file = 18, direction_count = 16, frame_count = 12, shift = { 1.8172, 0 }, scale = 0.5, dir = "__alien-wildlife-enemies__/graphics/hd/shardharrier/" },
-    attack = { filenames = { "attack-1.png", "attack-2.png" }, width = 521, height = 540, line_length = 7, lines_per_file = 7, direction_count = 16, frame_count = 6, shift = { 0.0039, -1.0394 }, scale = 0.25, dir = "__alien-wildlife-enemies__/graphics/hd/shardharrier/" },
+    attack = { filenames = { "attack-1.png", "attack-2.png" }, width = 261, height = 270, line_length = 7, lines_per_file = 7, direction_count = 16, frame_count = 6, shift = { 0.0039, -1.0394 }, scale = 0.5, dir = "__alien-wildlife-enemies__/graphics/hd/shardharrier/" },
     attack_glow = { filenames = { "attack-glow.png" }, width = 322, height = 310, line_length = 12, lines_per_file = 8, direction_count = 16, frame_count = 6, shift = { 0, -1.348 }, scale = 0.5, dir = "__alien-wildlife-enemies__/graphics/hd/shardharrier/" },
     attack_shadow = { filenames = { "attack-shadow.png" }, width = 398, height = 186, line_length = 10, lines_per_file = 10, direction_count = 16, frame_count = 6, shift = { 1.4656, 0 }, scale = 0.5, dir = "__alien-wildlife-enemies__/graphics/hd/shardharrier/" },
-    corpse = { filenames = { "corpse.png" }, width = 508, height = 364, line_length = 4, lines_per_file = 1, direction_count = 4, frame_count = 1, shift = { 0, -0.0395 }, scale = 0.25, dir = "__alien-wildlife-enemies__/graphics/hd/shardharrier/" },
+    corpse = { filenames = { "corpse.png" }, width = 254, height = 182, line_length = 4, lines_per_file = 1, direction_count = 4, frame_count = 1, shift = { 0, -0.0395 }, scale = 0.5, dir = "__alien-wildlife-enemies__/graphics/hd/shardharrier/" },
     corpse_shadow = { filenames = { "corpse-shadow.png" }, width = 256, height = 183, line_length = 4, lines_per_file = 1, direction_count = 4, frame_count = 1, shift = { 0.0547, -0.016 }, scale = 0.5, dir = "__alien-wildlife-enemies__/graphics/hd/shardharrier/" },
 }

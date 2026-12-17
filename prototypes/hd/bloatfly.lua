@@ -4,19 +4,19 @@
 local P = "__alien-wildlife-enemies__/graphics/hd/bloatfly/"
 return {
     fly = {
-        color = { filenames = { P .. "fly-color-1.png", P .. "fly-color-2.png" }, width = 487, height = 456, line_length = 5, lines_per_file = 8, direction_count = 16, frame_count = 5, shift = { 0, -2.169 }, scale = 0.25 },
+        color = { filenames = { P .. "fly-color-1.png", P .. "fly-color-2.png" }, width = 244, height = 228, line_length = 5, lines_per_file = 8, direction_count = 16, frame_count = 5, shift = { 0, -2.169 }, scale = 0.5 },
         glow = { filenames = { P .. "fly-glow.png" }, width = 214, height = 157, line_length = 15, lines_per_file = 6, direction_count = 16, frame_count = 5, shift = { 0, -2.1221 }, scale = 0.5 },
         glowcalm = { filenames = { P .. "fly-glowcalm.png" }, width = 210, height = 153, line_length = 15, lines_per_file = 6, direction_count = 16, frame_count = 5, shift = { 0, -2.1065 }, scale = 0.5 },
         shadow = { filenames = { P .. "fly-shadow.png" }, width = 282, height = 175, line_length = 10, lines_per_file = 8, direction_count = 16, frame_count = 5, shift = { 1.7969, -0.0037 }, scale = 0.5 },
     },
     attack = {
-        color = { filenames = { P .. "attack-color-1.png", P .. "attack-color-2.png", P .. "attack-color-3.png" }, width = 485, height = 537, line_length = 5, lines_per_file = 7, direction_count = 16, frame_count = 5, shift = { 0, -2.5245 }, scale = 0.25 },
+        color = { filenames = { P .. "attack-color-1.png", P .. "attack-color-2.png", P .. "attack-color-3.png" }, width = 243, height = 269, line_length = 5, lines_per_file = 7, direction_count = 16, frame_count = 5, shift = { 0, -2.5245 }, scale = 0.5 },
         glow = { filenames = { P .. "attack-glow.png" }, width = 212, height = 174, line_length = 15, lines_per_file = 6, direction_count = 16, frame_count = 5, shift = { 0, -2.0518 }, scale = 0.5 },
         glowcalm = { filenames = { P .. "attack-glowcalm.png" }, width = 208, height = 172, line_length = 15, lines_per_file = 6, direction_count = 16, frame_count = 5, shift = { 0, -2.0518 }, scale = 0.5 },
         shadow = { filenames = { P .. "attack-shadow.png" }, width = 288, height = 175, line_length = 10, lines_per_file = 8, direction_count = 16, frame_count = 5, shift = { 1.7812, -0.0037 }, scale = 0.5 },
     },
     corpse = {
-        color = { filenames = { P .. "corpse-color.png" }, width = 484, height = 468, line_length = 8, lines_per_file = 2, direction_count = 16, frame_count = 1, shift = { 0.0039, -0.3686 }, scale = 0.25 },
+        color = { filenames = { P .. "corpse-color.png" }, width = 242, height = 234, line_length = 8, lines_per_file = 2, direction_count = 16, frame_count = 1, shift = { 0.0039, -0.3686 }, scale = 0.5 },
         glow = { filenames = { P .. "corpse-glow.png" }, width = 203, height = 150, line_length = 16, lines_per_file = 1, direction_count = 16, frame_count = 1, shift = { 0.0078, -0.1694 }, scale = 0.5 },
         shadow = { filenames = { P .. "corpse-shadow.png" }, width = 241, height = 172, line_length = 16, lines_per_file = 1, direction_count = 16, frame_count = 1, shift = { 0.1578, 0 }, scale = 0.5 },
     },

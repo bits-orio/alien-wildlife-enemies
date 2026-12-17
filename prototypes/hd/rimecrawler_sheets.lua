@@ -4,14 +4,14 @@
 -- stride: tiles walked per run cycle (for distance_per_frame).
 return {
     stride = 0.78,
-    run = { filenames = { "run.png" }, width = 301, height = 241, line_length = 13, lines_per_file = 10, direction_count = 16, frame_count = 8, shift = { 0, -0.1013 }, scale = 0.25 },
+    run = { filenames = { "run.png" }, width = 151, height = 121, line_length = 13, lines_per_file = 10, direction_count = 16, frame_count = 8, shift = { 0, -0.1013 }, scale = 0.5 },
     run_glowcalm = { filenames = { "run-glowcalm.png" }, width = 71, height = 63, line_length = 57, lines_per_file = 3, direction_count = 16, frame_count = 8, shift = { -0.0078, -0.4216 }, scale = 0.5 },
     run_glow = { filenames = { "run-glow.png" }, width = 90, height = 78, line_length = 45, lines_per_file = 3, direction_count = 16, frame_count = 8, shift = { -0.0156, -0.3044 }, scale = 0.5 },
     run_shadow = { filenames = { "run-shadow.png" }, width = 170, height = 108, line_length = 24, lines_per_file = 6, direction_count = 16, frame_count = 8, shift = { 0.1562, -0.0075 }, scale = 0.5 },
-    attack = { filenames = { "attack.png" }, width = 329, height = 262, line_length = 12, lines_per_file = 11, direction_count = 16, frame_count = 8, shift = { 0, -0.1833 }, scale = 0.25 },
+    attack = { filenames = { "attack.png" }, width = 165, height = 131, line_length = 12, lines_per_file = 11, direction_count = 16, frame_count = 8, shift = { 0, -0.1833 }, scale = 0.5 },
     attack_glowcalm = { filenames = { "attack-glowcalm.png" }, width = 116, height = 85, line_length = 35, lines_per_file = 4, direction_count = 16, frame_count = 8, shift = { 0, -0.2653 }, scale = 0.5 },
     attack_glow = { filenames = { "attack-glow.png" }, width = 116, height = 90, line_length = 35, lines_per_file = 4, direction_count = 16, frame_count = 8, shift = { 0, -0.3044 }, scale = 0.5 },
     attack_shadow = { filenames = { "attack-shadow.png" }, width = 175, height = 115, line_length = 23, lines_per_file = 6, direction_count = 16, frame_count = 8, shift = { 0.1953, -0.0153 }, scale = 0.5 },
-    corpse = { filenames = { "corpse.png" }, width = 237, height = 205, line_length = 4, lines_per_file = 1, direction_count = 4, frame_count = 1, shift = { 0, -0.1091 }, scale = 0.25 },
+    corpse = { filenames = { "corpse.png" }, width = 119, height = 103, line_length = 4, lines_per_file = 1, direction_count = 4, frame_count = 1, shift = { 0, -0.1091 }, scale = 0.5 },
     corpse_shadow = { filenames = { "corpse-shadow.png" }, width = 142, height = 85, line_length = 4, lines_per_file = 1, direction_count = 4, frame_count = 1, shift = { 0.1875, 0.0003 }, scale = 0.5 },
 }

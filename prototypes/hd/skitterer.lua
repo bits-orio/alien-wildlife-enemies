@@ -4,15 +4,15 @@
 -- 64 px per tile at scale 0.5. Video memory of all sheets (RGBA): 226.0 MB.
 local S = {
     distance_per_frame = 0.0967,
-    run_color = { files = { "run-color-1.png", "run-color-2.png" }, width = 337, height = 285, line_length = 12, lines_per_file = 14, direction_count = 16, frame_count = 12, shift = { 0, -0.3496 }, scale = 0.25 },
+    run_color = { files = { "run-color-1.png", "run-color-2.png" }, width = 169, height = 143, line_length = 12, lines_per_file = 14, direction_count = 16, frame_count = 12, shift = { 0, -0.3496 }, scale = 0.5 },
     run_glow = { files = { "run-glow.png" }, width = 163, height = 127, line_length = 25, lines_per_file = 8, direction_count = 16, frame_count = 12, shift = { -0.0078, -0.4317 }, scale = 0.5 },
     run_glowmad = { files = { "run-glowmad.png" }, width = 172, height = 141, line_length = 23, lines_per_file = 9, direction_count = 16, frame_count = 12, shift = { 0, -0.3848 }, scale = 0.5 },
     run_shadow = { files = { "run-shadow.png" }, width = 200, height = 121, line_length = 20, lines_per_file = 10, direction_count = 16, frame_count = 12, shift = { 0.5375, -0.0008 }, scale = 0.5 },
-    attack_color = { files = { "attack-color.png" }, width = 323, height = 290, line_length = 12, lines_per_file = 14, direction_count = 16, frame_count = 10, shift = { 0, -0.4473 }, scale = 0.25 },
+    attack_color = { files = { "attack-color.png" }, width = 162, height = 145, line_length = 12, lines_per_file = 14, direction_count = 16, frame_count = 10, shift = { 0, -0.4473 }, scale = 0.5 },
     attack_glow = { files = { "attack-glow.png" }, width = 156, height = 131, line_length = 26, lines_per_file = 7, direction_count = 16, frame_count = 10, shift = { 0, -0.5254 }, scale = 0.5 },
     attack_glowmad = { files = { "attack-glowmad.png" }, width = 164, height = 143, line_length = 24, lines_per_file = 7, direction_count = 16, frame_count = 10, shift = { 0, -0.4786 }, scale = 0.5 },
     attack_shadow = { files = { "attack-shadow.png" }, width = 204, height = 115, line_length = 20, lines_per_file = 8, direction_count = 16, frame_count = 10, shift = { 0.6781, -0.0008 }, scale = 0.5 },
-    corpse_color = { files = { "corpse-color.png" }, width = 335, height = 252, line_length = 12, lines_per_file = 2, direction_count = 16, frame_count = 1, shift = { 0, -0.1192 }, scale = 0.25 },
+    corpse_color = { files = { "corpse-color.png" }, width = 168, height = 126, line_length = 12, lines_per_file = 2, direction_count = 16, frame_count = 1, shift = { 0, -0.1192 }, scale = 0.5 },
     corpse_glow = { files = { "corpse-glow.png" }, width = 58, height = 68, line_length = 16, lines_per_file = 1, direction_count = 16, frame_count = 1, shift = { 0.1094, -0.252 }, scale = 0.5 },
     corpse_shadow = { files = { "corpse-shadow.png" }, width = 181, height = 121, line_length = 16, lines_per_file = 1, direction_count = 16, frame_count = 1, shift = { 0.1859, -0.0008 }, scale = 0.5 },
 }

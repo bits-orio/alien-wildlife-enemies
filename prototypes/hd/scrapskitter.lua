@@ -5,11 +5,11 @@
 return {
   run = {
     color = {
-      width = 240,
-      height = 196,
+      width = 120,
+      height = 98,
       shift = { -0.0011, -0.1069 },
       frame_count = 10,
-      scale = 0.2500,
+      scale = 0.5000,
       direction_count = 16,
       line_length = 10,
       lines_per_file = 16,
@@ -63,11 +63,11 @@ return {
   },
   attack = {
     color = {
-      width = 236,
-      height = 213,
+      width = 118,
+      height = 107,
       shift = { -0.0011, -0.1811 },
       frame_count = 8,
-      scale = 0.2500,
+      scale = 0.5000,
       direction_count = 16,
       line_length = 8,
       lines_per_file = 16,
@@ -121,11 +121,11 @@ return {
   },
   corpse = {
     color = {
-      width = 234,
-      height = 182,
+      width = 117,
+      height = 91,
       shift = { -0.0011, -0.0600 },
       frame_count = 1,
-      scale = 0.2500,
+      scale = 0.5000,
       direction_count = 16,
       line_length = 1,
       lines_per_file = 16,

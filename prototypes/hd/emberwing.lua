@@ -5,14 +5,14 @@
 local P = "__alien-wildlife-enemies__/graphics/hd/emberwing/"
 local M = {
     height = 1.2,
-    run = { filenames = { "emberwing-run-color-1.png", "emberwing-run-color-2.png" }, width = 421, height = 394, line_length = 9, lines_per_file = 10, direction_count = 16, frame_count = 8, shift = { 0, -1.2481 }, scale = 0.25 },
+    run = { filenames = { "emberwing-run-color-1.png", "emberwing-run-color-2.png" }, width = 211, height = 197, line_length = 9, lines_per_file = 10, direction_count = 16, frame_count = 8, shift = { 0, -1.2481 }, scale = 0.5 },
     run_glow = { filenames = { "emberwing-run-glow.png" }, width = 212, height = 199, line_length = 19, lines_per_file = 7, direction_count = 16, frame_count = 8, shift = { 0, -1.2559 }, scale = 0.5 },
     run_glowcalm = { filenames = { "emberwing-run-glowcalm.png" }, width = 212, height = 198, line_length = 19, lines_per_file = 7, direction_count = 16, frame_count = 8, shift = { 0, -1.2481 }, scale = 0.5 },
     run_shadow = { filenames = { "emberwing-run-shadow.png" }, width = 294, height = 154, line_length = 13, lines_per_file = 10, direction_count = 16, frame_count = 8, shift = { 1.7857, 0 }, scale = 0.5 },
-    attack = { filenames = { "emberwing-attack-color-1.png", "emberwing-attack-color-2.png" }, width = 423, height = 397, line_length = 9, lines_per_file = 10, direction_count = 16, frame_count = 6, shift = { 0, -1.377 }, scale = 0.25 },
+    attack = { filenames = { "emberwing-attack-color-1.png", "emberwing-attack-color-2.png" }, width = 212, height = 199, line_length = 9, lines_per_file = 10, direction_count = 16, frame_count = 6, shift = { 0, -1.377 }, scale = 0.5 },
     attack_glow = { filenames = { "emberwing-attack-glow.png" }, width = 214, height = 206, line_length = 19, lines_per_file = 6, direction_count = 16, frame_count = 6, shift = { 0, -1.3262 }, scale = 0.5 },
     attack_shadow = { filenames = { "emberwing-attack-shadow.png" }, width = 282, height = 154, line_length = 14, lines_per_file = 7, direction_count = 16, frame_count = 6, shift = { 1.9419, 0 }, scale = 0.5 },
-    death = { filenames = { "emberwing-death-color.png" }, width = 427, height = 539, line_length = 9, lines_per_file = 4, direction_count = 8, frame_count = 4, shift = { 0, -0.7145 }, scale = 0.25 },
+    death = { filenames = { "emberwing-death-color.png" }, width = 214, height = 270, line_length = 9, lines_per_file = 4, direction_count = 8, frame_count = 4, shift = { 0, -0.7145 }, scale = 0.5 },
     death_glow = { filenames = { "emberwing-death-glow.png" }, width = 211, height = 270, line_length = 19, lines_per_file = 2, direction_count = 8, frame_count = 4, shift = { 0.0391, -0.7184 }, scale = 0.5 },
     death_shadow = { filenames = { "emberwing-death-shadow.png" }, width = 357, height = 156, line_length = 11, lines_per_file = 3, direction_count = 8, frame_count = 4, shift = { 1.3264, 0 }, scale = 0.5 },
 }

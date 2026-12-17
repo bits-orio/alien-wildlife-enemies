@@ -305,3 +305,20 @@ direction-by-frame production renders), stop and hand it over:
 Before and after images (paths), what changed in model, materials, lighting
 and resolution, video memory before and after, an honest verdict against
 vanilla including any remaining gap, files you touched.
+
+## Shipped resolution and the size cap
+
+The render pipelines output colour sheets at 128 px per tile (scale 0.25);
+glow, light and shadow sheets at 64 px per tile (scale 0.5). The release zip
+must stay under 80 MB (the mod portal limit is about 262 MB, and the user
+wants a small mod), so after every re-render run, from the repo root:
+
+1. `python3 dev/shrink_sheets.py` halves every colour sheet frame by frame to
+   64 px per tile (scale 0.5; vanilla's own high-resolution detail), rewrites
+   the width, height and scale in `prototypes/hd/*.lua`, and verifies the
+   result against a data.raw dump. It is idempotent.
+2. `python3 dev/compress_pngs.py` palette-compresses every PNG in `graphics/`
+   (256 colours, dithering 0.8, oxipng); the sheets ship as palette PNGs.
+
+Glow, light and shadow sheets keep their render resolution. Do not commit
+the 128 px sheets.

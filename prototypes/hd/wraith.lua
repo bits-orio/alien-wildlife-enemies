@@ -13,13 +13,13 @@ local G = "__alien-wildlife-enemies__/graphics/hd/wraith/"
 local D = {
   body_run = {
     color = {
-      width = 240,
-      height = 235,
+      width = 120,
+      height = 118,
       shift = { 0.0039, -1.8984 },
       frame_count = 16,
       line_length = 16,
       lines_per_file = 1,
-      scale = 0.2500,
+      scale = 0.5000,
       files = { "wraith-body-run-color-00.png" },
       dirs = { 0 }
     },
@@ -79,13 +79,13 @@ local D = {
   },
   body_attack = {
     color = {
-      width = 276,
-      height = 243,
+      width = 138,
+      height = 122,
       shift = { 0.0039, -1.8594 },
       frame_count = 12,
       line_length = 12,
       lines_per_file = 1,
-      scale = 0.2500,
+      scale = 0.5000,
       files = { "wraith-body-attack-color-00.png" },
       dirs = { 0 }
     },
@@ -145,13 +145,13 @@ local D = {
   },
   tend_run = {
     color = {
-      width = 307,
-      height = 316,
+      width = 154,
+      height = 158,
       shift = { 0.0195, -1.2683 },
       frame_count = 16,
       line_length = 8,
       lines_per_file = 2,
-      scale = 0.2500,
+      scale = 0.5000,
       files = { "wraith-tend-run-color-00.png", "wraith-tend-run-color-01.png", "wraith-tend-run-color-02.png", "wraith-tend-run-color-03.png", "wraith-tend-run-color-04.png", "wraith-tend-run-color-05.png", "wraith-tend-run-color-06.png", "wraith-tend-run-color-07.png", "wraith-tend-run-color-08.png", "wraith-tend-run-color-09.png", "wraith-tend-run-color-10.png", "wraith-tend-run-color-11.png", "wraith-tend-run-color-12.png", "wraith-tend-run-color-13.png", "wraith-tend-run-color-14.png", "wraith-tend-run-color-15.png" },
       dirs = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 }
     },
@@ -170,13 +170,13 @@ local D = {
   },
   tend_attack = {
     color = {
-      width = 412,
-      height = 345,
+      width = 206,
+      height = 173,
       shift = { 0.0078, -1.2175 },
       frame_count = 12,
       line_length = 6,
       lines_per_file = 2,
-      scale = 0.2500,
+      scale = 0.5000,
       files = { "wraith-tend-attack-color-00.png", "wraith-tend-attack-color-01.png", "wraith-tend-attack-color-02.png", "wraith-tend-attack-color-03.png", "wraith-tend-attack-color-04.png", "wraith-tend-attack-color-05.png", "wraith-tend-attack-color-06.png", "wraith-tend-attack-color-07.png", "wraith-tend-attack-color-08.png", "wraith-tend-attack-color-09.png", "wraith-tend-attack-color-10.png", "wraith-tend-attack-color-11.png", "wraith-tend-attack-color-12.png", "wraith-tend-attack-color-13.png", "wraith-tend-attack-color-14.png", "wraith-tend-attack-color-15.png" },
       dirs = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 }
     },
@@ -195,13 +195,13 @@ local D = {
   },
   death = {
     color = {
-      width = 243,
-      height = 332,
+      width = 122,
+      height = 166,
       shift = { 0.0078, -1.4898 },
       frame_count = 18,
       line_length = 9,
       lines_per_file = 2,
-      scale = 0.2500,
+      scale = 0.5000,
       files = { "wraith-death-color-00.png" },
       dirs = { 0 }
     },
