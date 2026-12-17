@@ -1,5 +1,7 @@
 # Alien Wildlife Enemies (AWE)
 
+![One creature from each planet: the Magma Wyrm, the Mire Stalker, the Scrap Mimic and the Glacier Hulk](docs/images/banner.webp)
+
 Twelve alien enemies for Factorio Space Age: a wave creature, a flyer and a
 boss on each of Vulcanus, Gleba, Fulgora and Aquilo.
 
@@ -18,6 +20,58 @@ Space Age is required for now. Nauvis creatures and a mode without Space
 Age may come later; nothing in the host interface assumes either way.
 
 Join the Discord: https://discord.gg/tWz4FT74pH
+
+## The creatures
+
+Every creature has a calm and a mad state. Mad ones glow hotter, attack and
+move a little faster and carry an agitated voice; bosses sound a warning
+before they break out.
+
+### Vulcanus
+
+The Magma Wyrm swims through the ground, breaks out after a
+warning and burns lava red while it hunts. Cinder Mites come in waves and
+Emberwings spit magma over your walls.
+
+![The Magma Wyrm hunting, its back split by a molten fissure](docs/images/vulcanus.webp)
+
+### Gleba
+
+The five-legged Mire Stalker tramples what stands in its way; its
+crown flickers hotter and puffs spores when it is mad. Mire Skitterers swarm,
+Bloat Flies spit acid.
+
+![The Mire Stalker in a Gleba base](docs/images/gleba.webp)
+
+### Fulgora
+
+The Scrap Mimic lies folded among the scrap heaps until
+something comes close. Arc Wraiths drain your power and arc through your
+poles; Scrap Skitters pour out of dying mimics. Calm on the left, mad on the
+right:
+
+![Fulgora creatures calm and mad side by side](docs/images/fulgora.webp)
+
+### Aquilo
+
+The Glacier Hulk's ground-pound freezes machines for a few
+seconds. Shard Harriers glide in over walls and Rime Crawlers bite with a
+slowing chill. Calm creatures stay cool cyan; hunting ones turn violet and
+magenta.
+
+![The Glacier Hulk with Shard Harriers and a Rime Crawler](docs/images/aquilo.webp)
+
+### Colour that changes with the angle
+
+The shells are rendered with thin-film shading, so every one of the 16
+directions shows a different sheen, and each planet has its own pattern:
+rainbow obsidian on Vulcanus, jewel-beetle chitin on Gleba, holographic foil
+on Fulgora, pearl and opal on Aquilo.
+
+![A Cinder Mite in all 16 directions](docs/images/colour-shift.webp)
+
+![The Mire Stalker's shell in 16 directions](docs/images/colour-shift-stalker.webp)
+
 
 ## Hosting AWE (for other mods)
 
