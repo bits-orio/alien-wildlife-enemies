@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate thumbnail.png, the mod-portal card, in the MTS family style.
 
-The family card is three big DejaVu Sans Bold letters in three colours with a
-grey subtitle under them (see multi-team-support/thumbnail.png). Like MTS
+The family card is big DejaVu Sans Bold lettering in three colours (see
+multi-team-support/thumbnail.png). AWE spells out its three words, one per
+line, each in its own colour, so no subtitle is needed. Like MTS
 Dimension Warp's card, AWE puts the letters over the mod's own art instead of
 flat charcoal: one creature per planet in a 2x2 grid (Vulcanus wyrm, Gleba
 stalker, Fulgora mimic, Aquilo hulk), darkened so the letters lead. Each
@@ -24,18 +25,12 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFo
 SIZE = 512
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
-# Letter colours: an ember amber, a mire lime and an opal magenta, three
-# stops of the creatures' sheen. The subtitle is the family's light grey.
-LETTERS = (("A", (255, 165, 61)), ("W", (168, 232, 74)), ("E", (242, 90, 168)))
-SUBTITLE = "ALIEN WILDLIFE"
-SUBTITLE_COLOR = (212, 212, 212)
+# Word colours: an ember amber, a mire lime and an opal magenta, three
+# stops of the creatures' sheen.
+LETTERS = (("ALIEN", (255, 165, 61)), ("WILDLIFE", (168, 232, 74)), ("ENEMIES", (242, 90, 168)))
+WORD_WIDTH = 410  # the longest word fills this; the others share its size
+LINE_GAP = 14
 OUTLINE = (12, 12, 18)
-POINT = 190
-GAP = 16
-ROW_WIDTH = 372
-ROW_TOP = 150
-SUB_TOP = 400
-SUB_WIDTH = 360
 
 # One crop per planet from the in-game stills: (file, left, top, right, bottom).
 CROPS = (
@@ -65,28 +60,12 @@ def letter(ch, colour, font):
     return img.crop(img.getbbox())
 
 
-def row_image(font):
-    glyphs = [letter(c, col, font) for c, col in LETTERS]
-    w = sum(g.width for g in glyphs) + GAP * (len(glyphs) - 1)
-    h = max(g.height for g in glyphs)
-    row = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    x = 0
-    for g in glyphs:
-        row.paste(g, (x, h - g.height), g)
-        x += g.width + GAP
-    if row.width > ROW_WIDTH:  # W is wide: keep the row inside the frame like MTS's
-        row = row.resize((ROW_WIDTH, round(row.height * ROW_WIDTH / row.width)), Image.LANCZOS)
-    return row
-
-
-def subtitle_image():
-    font = ImageFont.truetype(FONT, 60)
-    probe = font.getbbox(SUBTITLE, stroke_width=5)
-    img = Image.new("RGBA", (probe[2] + 20, probe[3] + 20), (0, 0, 0, 0))
-    ImageDraw.Draw(img).text((10, 10), SUBTITLE, font=font, fill=SUBTITLE_COLOR + (255,),
-                             stroke_width=5, stroke_fill=OUTLINE + (255,))
-    img = img.crop(img.getbbox())
-    return img.resize((SUB_WIDTH, round(img.height * SUB_WIDTH / img.width)), Image.LANCZOS)
+def word_lines():
+    """One image per word, all at the size that lets the longest fill WORD_WIDTH."""
+    probe = ImageFont.truetype(FONT, 100)
+    longest = max(probe.getlength(word) for word, _ in LETTERS)
+    font = ImageFont.truetype(FONT, int(100 * WORD_WIDTH / longest))
+    return [letter(word, colour, font) for word, colour in LETTERS]
 
 
 def with_halo(card, layer, pos, radius=8, strength=0.85):
@@ -130,13 +109,15 @@ def main():
     card = ImageEnhance.Brightness(art).enhance(0.62)
     card = ImageEnhance.Color(card).enhance(1.15)
     vignette = Image.new("L", card.size, 0)
-    ImageDraw.Draw(vignette).rectangle([0, ROW_TOP - 30, SIZE, SUB_TOP + 70], fill=90)
+    ImageDraw.Draw(vignette).rectangle([0, 120, SIZE, SIZE - 120], fill=90)
     card.paste((0, 0, 0), (0, 0), vignette.filter(ImageFilter.GaussianBlur(40)))
 
-    row = row_image(ImageFont.truetype(FONT, POINT))
-    with_halo(card, row, ((SIZE - row.width) // 2, ROW_TOP))
-    sub = subtitle_image()
-    with_halo(card, sub, ((SIZE - sub.width) // 2, SUB_TOP), radius=5, strength=0.9)
+    words = word_lines()
+    total = sum(w.height for w in words) + LINE_GAP * (len(words) - 1)
+    y = (SIZE - total) // 2
+    for w in words:
+        with_halo(card, w, ((SIZE - w.width) // 2, y))
+        y += w.height + LINE_GAP
     frame(card)
 
     out = root / "thumbnail.png"
