@@ -8,7 +8,7 @@
 --     short scorch flame. Death: a magma pop, a husk and a slag puddle that
 --     cools to black.
 --   * Emberwing: a moth of black glass with molten wings. Flying units (no
---     collision layers: over walls, rock and pillars), drawn 1.4 tiles up
+--     collision layers: over walls, rock and pillars), drawn 1.2 tiles up
 --     with the shadow on the floor; ordinary turrets shoot them. Spits magma
 --     gobs (awe-wildlife splash). Same calm/aggressive twins.
 --
@@ -20,7 +20,10 @@
 if not mods["space-age"] then return end
 
 local S = require("prototypes.cinder_sprites")
+-- the Cinder Mite's HD sheets replace its old ones (dev/blender/hd/cinder-mite/build_hd.py)
+for k, v in pairs(require("prototypes.hd.cinder-mite")) do S[k] = v end
 local FS = require("prototypes.sounds")
+local FP = require("prototypes.footsteps")   -- walking_sound + run-frame positions (steps and wingbeats)
 local G = "__alien-wildlife-enemies__/graphics/cinder/"
 
 local EMBER = { 1.0, 0.42, 0.1 }
@@ -34,10 +37,10 @@ local function sheet(m, extra)
     if m.frame_count and m.frame_count > 1 then t.frame_count = m.frame_count end
     if #m.filenames > 1 then
         t.filenames = {}
-        for i, f in pairs(m.filenames) do t.filenames[i] = G .. f end
+        for i, f in pairs(m.filenames) do t.filenames[i] = (m.dir or G) .. f end
         t.lines_per_file = m.lines_per_file
     else
-        t.filename = G .. m.filenames[1]
+        t.filename = (m.dir or G) .. m.filenames[1]
     end
     for k, v in pairs(extra or {}) do t[k] = v end
     return t
@@ -58,10 +61,13 @@ end
 -- (build.py), its light brighter, and a heat-haze layer with rising embers
 -- pulses around it (fx-haze-<frames>.png, same frames in every direction).
 local MAD_SPEED, MAD_COOLDOWN = 1.08, 0.88
-local function with_haze(a, frames, speed, shift)
+local function with_haze(a, frames, speed, shift, hd)
     local l = { filename = G .. "fx-haze-" .. frames .. ".png", width = 48, height = 48, frame_count = frames, line_length = frames,
         direction_count = 16, scale = 1.4, animation_speed = speed, draw_as_glow = true, blend_mode = "additive", usage = "enemy",
         shift = shift }
+    if hd then   -- an HD haze sheet (64 px per tile at scale 0.5), e.g. S.mite_haze
+        l.filename, l.width, l.height, l.scale = S.mite_dir .. hd.filename, hd.size, hd.size, hd.scale
+    end
     table.insert(a.layers, l)
     return a
 end
@@ -237,8 +243,9 @@ if S.mite_run then
             dying_sound = aggregated(FS.cindermite.death, 3),
             working_sound = FS.voice("cindermite", not calm, 7),
             warcry = aggregated(FS.cindermite.aggro, 2),
+            walking_sound = FP.cindermite.walking_sound, running_sound_animation_positions = FP.cindermite.positions,
             run_animation = calm and anim("mite", "run", 1, "glowcalm")
-                or with_haze(anim("mite", "run", 1, "glow"), S.mite_run.frame_count, 1, { 0, -0.15 }),
+                or with_haze(anim("mite", "run", 1, "glow"), S.mite_run.frame_count, 1, { 0, -0.15 }, S.mite_haze),
             attack_parameters = {
                 type = "projectile",
                 ammo_category = "melee",
@@ -265,8 +272,10 @@ end
 
 -- ── Emberwing ──────────────────────────────────────────────────────────────
 local EW_ICON = "__space-age__/graphics/icons/small-demolisher.png"
-local H = S.emberwing_height or 1.4
-if S.emberwing_run then
+-- HD sheets and their layers: prototypes/hd/emberwing.lua (dev/blender/hd/emberwing/build_hd.py)
+local EWH = require("prototypes.hd.emberwing")
+local H = EWH.height or 1.4
+if EWH.run then
     -- The spit, made to be seen: a wind-up in the attack frames (magma wells
     -- up white-hot in the mouth, the head thrusts), a muzzle flash at the
     -- mouth, an arcing molten stream (the vanilla spitter's mechanics, own
@@ -337,11 +346,11 @@ if S.emberwing_run then
         local out = {}
         for i = 0, 15 do
             local a = 2 * math.pi * i / 16
-            out[#out + 1] = { i / 16, { math.sin(a) * 0.45, -math.cos(a) * 0.45 - H } }
+            out[#out + 1] = { i / 16, { math.sin(a) * 0.35, -math.cos(a) * 0.25 - H } }
         end
         return out
     end
-    if S.emberwing_death then
+    if EWH.death then
         add({
             type = "corpse",
             name = "awe-emberwing-corpse",
@@ -355,7 +364,7 @@ if S.emberwing_run then
             subgroup = "corpses",
             order = "c[corpse]-d[awe-emberwing]",
             final_render_layer = "lower-object-above-shadow",
-            animation = anim("emberwing", "death", 1),
+            animation = EWH.anim("death", 1),
         })
     end
 
@@ -378,7 +387,7 @@ if S.emberwing_run then
             -- airborne: no collision layers at all (over walls, rock, pillars)
             collision_box = { { -0.2, -0.2 }, { 0.2, 0.2 } },
             collision_mask = { layers = {}, not_colliding_with_itself = true },
-            selection_box = { { -0.7, -H - 0.5 }, { 0.7, -H + 0.45 } },
+            selection_box = { { -1.0, -H - 0.5 }, { 1.0, -H + 0.45 } },
             hit_visualization_box = { { -0.4, -H - 0.3 }, { 0.4, -H + 0.3 } },
             sticker_box = { { -0.4, -H - 0.3 }, { 0.4, -H + 0.3 } },
             render_layer = "air-object",
@@ -397,12 +406,13 @@ if S.emberwing_run then
                 or { intensity = 0.72, size = 6.0, color = { 1.0, 0.5, 0.14 }, shift = { 0, -H }, minimum_darkness = 0.15 },
             dying_explosion = "awe-cinder-pop",
             dying_trigger_effect = { { type = "create-entity", entity_name = "awe-cinder-slag" } },
-            corpse = S.emberwing_death and "awe-emberwing-corpse" or nil,
+            corpse = EWH.death and "awe-emberwing-corpse" or nil,
             dying_sound = aggregated(FS.emberwing.death, 3),
             working_sound = FS.voice("emberwing", not calm, 6),
             warcry = aggregated(FS.emberwing.aggro, 2),
-            run_animation = calm and anim("emberwing", "run", 1, "glowcalm")
-                or with_haze(anim("emberwing", "run", 1, "glow"), S.emberwing_run.frame_count, 1, { 0, -H }),
+            walking_sound = FP.emberwing.walking_sound, running_sound_animation_positions = FP.emberwing.positions,
+            run_animation = calm and EWH.anim("run", 1, "glowcalm")
+                or EWH.anim("run", 1, "glow", true),   -- with its own HD heat haze
             attack_parameters = {
                 type = "stream",
                 ammo_category = "biological",
@@ -422,7 +432,7 @@ if S.emberwing_run then
                     },
                 },
                 sound = aggregated(calm and FS.emberwing.attack or FS.emberwing.attack_mad, 3),
-                animation = anim("emberwing", "attack", 0.35),
+                animation = EWH.anim("attack", 0.35),
             },
         }
     end

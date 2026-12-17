@@ -23,6 +23,8 @@ local STILL_BOSS = {
 }
 local MAD_S, BOSS_S = 7, 17
 
+local I = {}
+
 script.on_init(function()
     local fp = remote.interfaces.freeplay
     if fp and fp.set_skip_intro then remote.call("freeplay", "set_skip_intro", true) end
@@ -35,6 +37,7 @@ script.on_event(defines.events.on_tick, function(e)
     if e.tick % 300 == 0 and storage.film and storage.film.tower and storage.film.tower.valid then
         storage.film.tower.insert({ name = "solid-fuel", count = 40 })   -- Aquilo's heating tower must not run dry
     end
+    if storage.solo then I.solo_tick(e) end
     local f = storage.film
     if not (f and f.t0) then return end
     local p = game.players[1]
@@ -104,14 +107,14 @@ local function find(surface, hw, hh)
     end
 end
 
-local function build(surface, c, region)
+local function build(surface, c, region, noammo)
     local function put(name, x, y, dir, extra)
         local t = { name = name, position = { c.x + x, c.y + y }, force = "player", direction = dir, raise_built = true }
         for kk, v in pairs(extra or {}) do t[kk] = v end
         return surface.create_entity(t)
     end
     local eei = put("electric-energy-interface", -10.5, -4)
-    if eei then eei.power_production = 1e8; eei.electric_buffer_size = 1e8 end
+    if eei then eei.power_production = 1e8; eei.electric_buffer_size = 1e8; eei.energy = 1e8 end
     local aq = region == "aquilo"
     if aq then   -- Aquilo: everything freezes without heat: a heating tower, heat pipes along the belt line, medium poles in the gaps
         put("small-electric-pole", -8.5, -4.5); put("medium-electric-pole", -3.5, -4.5); put("medium-electric-pole", 0.5, -4.5); put("medium-electric-pole", 4.5, -4.5)
@@ -142,9 +145,9 @@ local function build(surface, c, region)
     end
     for dy = -3, 4 do put("stone-wall", 14.5, dy + 0.5) end
     local turrets = {}
-    for _, p in pairs(aq and { { -6, 2 }, { 2, 2 }, { 12, 1 }, { 12, 4 } } or { { -6, 3.5 }, { 3, 3.5 }, { 11.5, 0.5 }, { 11.5, 4.5 } }) do
+    for _, p in pairs(aq and { { -6, 2 }, { 2, 2 }, { 12, 1 }, { 7, 2 } } or { { -6, 3.5 }, { 3, 3.5 }, { 11.5, 0.5 }, { 11.5, 4.5 } }) do
         local t = put("gun-turret", p[1], p[2])
-        if t then t.insert({ name = "piercing-rounds-magazine", count = 60 }); turrets[#turrets + 1] = t end
+        if t then if not noammo then t.insert({ name = "piercing-rounds-magazine", count = 60 }) end; turrets[#turrets + 1] = t end
     end
     return turrets
 end
@@ -174,8 +177,6 @@ local function spawn_calm(surface, c, region, with_boss)
     end
     return twin
 end
-
-local I = {}
 
 function I.prep(region, daytime, zoom)
     local p = game.players[1]
@@ -218,9 +219,9 @@ function I.still(kind, daytime, zoom, file, boss)
     local s = game.get_surface(f.si)
     local c = f.c
     remote.call("awe-dev", "stop_all")   -- stop the wyrm's crossing before its entities are cleared away
-    clear(s, c)
-    f.turrets = build(s, c, f.region)
-    f.tower = storage.film_tower; storage.film_tower = nil
+    -- the base from prep stays (Aquilo's buildings need a minute of heat): only the creatures change
+    for _, e in pairs(s.find_entities_filtered { position = c, radius = 80, force = "enemy" }) do e.destroy() end
+    for _, e in pairs(s.find_entities_filtered { position = c, radius = 80, type = { "corpse", "item-entity", "fire" } }) do e.destroy() end
     game.forces.enemy.set_cease_fire(game.forces.player, true)
     game.forces.player.set_cease_fire(game.forces.enemy, true)
     if kind == "calm" then
@@ -261,6 +262,239 @@ function I.report()
     log("AWE_FILM report tick " .. game.tick .. " enemies " .. en .. " buildings " .. bld .. " turrets " .. tur .. " ammo " .. ammo ..
         " kills " .. tostring(game.forces.player.get_kill_count_statistics and "stat" or ""))
     return en
+end
+
+-- ── per-creature clips (clips-v3) ───────────────────────────────────────────
+-- solo_prep(creature) builds the scene and the calm creature(s); solo_go() starts the
+-- timeline 6 s later (calm until MAD_T, mad until DIE_T, then the death). The player stays a
+-- spectator; ALT mode and the hidden GUI are set once per window by remote awe-dev "cinema".
+local SOLO = {
+    cindermite   = { region = "vulcanus", calm = "awe-cinder-mite-calm", mad = "awe-cinder-mite", n = 4, zoom = 2 },
+    emberwing    = { region = "vulcanus", calm = "awe-emberwing-calm", mad = "awe-emberwing", n = 3, zoom = 1.7 },
+    skitterer    = { region = "gleba", calm = "awe-gleba-skitterer", mad = "awe-gleba-skitterer-mad", n = 4, zoom = 2 },
+    bloatfly     = { region = "gleba", calm = "awe-gleba-bloatfly-calm", mad = "awe-gleba-bloatfly", n = 3, zoom = 1.7 },
+    scrapskitter = { region = "fulgora", calm = "awe-scrap-skitter-calm", mad = "awe-scrap-skitter", n = 4, zoom = 2.4 },
+    rimecrawler  = { region = "aquilo", calm = "awe-rime-crawler-calm", mad = "awe-rime-crawler", n = 3, zoom = 1.8 },
+    shardharrier = { region = "aquilo", calm = "awe-shard-harrier-calm", mad = "awe-shard-harrier", n = 3, zoom = 1.6 },
+    stalker      = { region = "gleba", boss = true, zoom = 1, lead = 0, die_t = 14 },
+    wyrm         = { region = "vulcanus", boss = true, wyrm = true, hitbox = true, zoom = 1, lead = 5, die_t = 18, cam0 = { -8, 3 } },
+    glacierhulk  = { region = "aquilo", boss = true, zoom = 1, lead = 3, die_t = 16 },
+    mimic        = { region = "fulgora", dormant = "awe-scrap-mimic-dormant-1", zoom = 2, mad_t = 6, die_t = 17 },
+    wraith       = { region = "fulgora", wraith = true, zoom = 2, die_t = 15 },
+}
+local VOICE = { cindermite = "cindermite", emberwing = "emberwing", skitterer = "skitterer", bloatfly = "bloatfly", scrapskitter = "scrapskitter",
+    rimecrawler = "rimecrawler", shardharrier = "shardharrier" }
+
+local function solo_targets(f)
+    local s = game.get_surface(f.si)
+    local out = s.find_entities_filtered { position = f.c, radius = 30, force = "player",
+        type = { "assembling-machine", "furnace", "electric-pole", "transport-belt", "inserter", "ammo-turret" } }
+    f.targets = out
+end
+
+local function nearest_target(f, pos)
+    local best, bd
+    for _, e in pairs(f.targets or {}) do
+        if e.valid then
+            local d = (e.position.x - pos.x) ^ 2 + (e.position.y - pos.y) ^ 2
+            if not bd or d < bd then best, bd = e, d end
+        end
+    end
+    return best
+end
+
+function I.solo_prep(name)
+    local sp = SOLO[name]
+    local p = game.players[1]
+    local planet = game.planets[sp.region]
+    local surface = planet.surface or planet.create_surface()
+    surface.request_to_generate_chunks({ 0, 0 }, 6)
+    surface.force_generate_chunk_requests()
+    surface.freeze_daytime = true
+    surface.daytime = 0
+    storage.sites = storage.sites or {}
+    local c = storage.sites[sp.region] or find(surface, 22, 14) or find(surface, 18, 11) or find(surface, 16, 10)
+    if not c then log("AWE_FILM no land on " .. sp.region); return false end
+    storage.sites[sp.region] = c
+    storage.solo = nil
+    remote.call("awe-dev", "stop_all")
+    clear(surface, c)
+    game.forces.enemy.set_cease_fire(game.forces.player, true)
+    game.forces.player.set_cease_fire(game.forces.enemy, true)
+    local turrets = build(surface, c, sp.region, true)
+    local function put(n, x, y)
+        return surface.create_entity { name = n, position = { c.x + x, c.y + y }, force = "player", raise_built = true }
+    end
+    local f = { name = name, sp = sp, region = sp.region, si = surface.index, c = c, units = {}, mad = {}, tracked = {}, cam = { x = c.x - 9, y = c.y + 1 } }
+    if sp.wraith then
+        for _, a in pairs({ { -9.5, 2 }, { -9.5, 4 }, { -7, 6 }, { -4, 6 } }) do
+            local acc = put("accumulator", a[1], a[2]); if acc then acc.energy = 5e6 end
+        end
+        put("small-electric-pole", -8.5, 3); put("small-electric-pole", -5.5, 3)
+    end
+    if sp.region == "fulgora" and prototypes.entity["lightning-rod"] then   -- no 'unprotected from lightning' icons all over the base
+        put("lightning-rod", -12, -6); put("lightning-rod", 12, -6); put("lightning-rod", -12, 8); put("lightning-rod", 12, 8)
+    end
+    solo_targets(f)
+    local ox, oy = c.x - 11, c.y + 2
+    if sp.boss then
+        f.cam = { x = c.x - 2, y = c.y + 1 }
+        if sp.cam0 then f.cam = { x = c.x + sp.cam0[1], y = c.y + sp.cam0[2] } end
+    elseif sp.dormant then
+        ox, oy = c.x - 12, c.y + 2
+        f.cam = { x = ox + 3, y = oy }
+        local d = surface.create_entity { name = sp.dormant, position = { ox, oy }, force = "enemy" }
+        f.dormant = d
+    elseif sp.wraith then
+        local w = remote.call("awe-dev", "fulgora_spawn", surface.index, "wraith", c.x - 12, c.y + 1, 1)
+        f.cam = { x = c.x - 10, y = c.y + 1.5 }
+    else
+        for i = 1, sp.n do
+            local pos = { ox + (i % 2) * 1.6 + (i - 1) * 0.3 - 1, oy + (i - (sp.n + 1) / 2) * 1.5 }
+            pos = surface.find_non_colliding_position(sp.calm, pos, 4, 0.25) or pos
+            local u = surface.create_entity { name = sp.calm, position = pos, force = "enemy", direction = defines.direction.east }
+            if u and u.commandable then
+                u.commandable.set_command { type = defines.command.wander, radius = 3, distraction = defines.distraction.none, ticks_to_wait = 60 * 9 }
+                f.units[#f.units + 1] = u
+            end
+        end
+        f.cam = { x = ox + 3.5, y = oy }
+    end
+    storage.solo = f
+    p.teleport({ f.cam.x, f.cam.y }, surface)
+    p.set_controller { type = defines.controllers.spectator }
+    p.teleport({ f.cam.x, f.cam.y }, surface)
+    for _, ch in pairs(surface.find_entities_filtered { type = "character" }) do ch.teleport({ c.x + 300, c.y }) end
+    p.zoom = sp.zoom
+    log("AWE_FILM solo prep " .. name .. " at " .. c.x .. "," .. c.y .. " units " .. #f.units)
+    return c
+end
+
+-- the camera over the assemblers (the ALT-mode check of a window), zoom z
+function I.look(dx, dy, z)
+    local f = storage.solo
+    game.players[1].teleport({ f.c.x + dx, f.c.y + dy }, game.get_surface(f.si))
+    game.players[1].zoom = z
+end
+
+-- change a creature's spec for the next prep without restarting the client: tune("wyrm", "lead", 4)
+function I.tune(name, key, value) SOLO[name][key] = value end
+
+function I.solo_go()
+    local f = storage.solo
+    f.t0 = game.tick + 60 * 6
+end
+
+local function solo_mad(f)
+    local s = game.get_surface(f.si)
+    game.forces.enemy.set_cease_fire(game.forces.player, false)
+    game.forces.player.set_cease_fire(game.forces.enemy, false)
+    f.mad_on = true
+    if f.sp.calm then
+        local list = {}
+        for _, u in pairs(f.units) do
+            if u.valid then
+                local pos = u.position
+                u.destroy()
+                local m = s.create_entity { name = f.sp.mad, position = pos, force = "enemy" }
+                if m then list[#list + 1] = m end
+            end
+        end
+        f.units = list
+        local v = VOICE[f.name]
+        if v then s.play_sound { path = "awe-" .. v .. "-aggro", position = f.cam } end
+        log("AWE_FILM solo mad " .. #list)
+    elseif f.sp.dormant then
+        -- a military target within reach: the dormant mimic unfolds, strikes, wakes
+        local t = s.create_entity { name = "gun-turret", position = { f.cam.x + 1.5, f.cam.y - 0.5 }, force = "player", raise_built = true }
+        f.bait = t
+    end
+end
+
+local function solo_drive(f)
+    local s = game.get_surface(f.si)
+    for _, u in pairs(f.units) do
+        if u.valid and u.commandable then
+            local t = nearest_target(f, u.position)
+            if t and not (u.commandable.has_command and u.commandable.has_command) then
+                u.commandable.set_command { type = defines.command.attack, target = t, distraction = defines.distraction.by_enemy }
+            end
+        end
+    end
+end
+
+local function solo_track(f)
+    local s = game.get_surface(f.si)
+    local list = s.find_entities_filtered { position = f.c, radius = 70, force = "enemy", type = { "unit", "spider-unit", "turret", "simple-entity-with-force", "simple-entity" } }
+    if f.sp.hitbox then list = s.find_entities_filtered { position = f.c, radius = 70, name = "awe-wyrm-hitbox" } end
+    local out = {}
+    for _, e in pairs(list) do if e.type ~= "spider-leg" then out[#out + 1] = e end end
+    f.tracked = out
+end
+
+local function solo_kill(f)
+    local s = game.get_surface(f.si)
+    local n = 0
+    for _, e in pairs(s.find_entities_filtered { position = f.c, radius = 80, force = "enemy" }) do
+        if e.valid and e.health and e.type ~= "corpse" and e.type ~= "spider-leg" then
+            if e.name:find("hitbox") then e.damage(1e8, game.forces.player) else e.die(game.forces.player) end
+            n = n + 1
+        end
+    end
+    f.killed = true
+    log("AWE_FILM solo kill " .. n)
+end
+
+function I.solo_tick(e)
+    local f = storage.solo
+    if not (f and f.t0) then return end
+    local p = game.players[1]
+    local s = game.get_surface(f.si)
+    local t = e.tick - f.t0
+    -- camera: follows the enemies, eased
+    if t % 10 == 0 then solo_track(f) end
+    local sx, sy, n = 0, 0, 0
+    for _, u in pairs(f.tracked or {}) do
+        if u.valid then sx = sx + u.position.x; sy = sy + u.position.y; n = n + 1 end
+    end
+    if n > 0 and not f.sp.dormant then
+        local k = 0.05
+        local gx, gy = sx / n, sy / n
+        local bt = f.mad_on and not f.sp.boss and nearest_target(f, { x = gx, y = gy })
+        if bt then gx = gx + (bt.position.x - gx) * 0.35; gy = gy + (bt.position.y - gy) * 0.35 end
+        f.cam.x = f.cam.x + (gx - f.cam.x) * k
+        f.cam.y = f.cam.y + (gy - f.cam.y) * k
+    end
+    p.teleport({ f.cam.x, f.cam.y }, s)
+    local sp = f.sp
+    if sp.boss and t == -(sp.lead or 0) * 60 then
+        game.forces.enemy.set_cease_fire(game.forces.player, false)
+        game.forces.player.set_cease_fire(game.forces.enemy, false)
+        if sp.wyrm then
+            local r = remote.call("awe-dev", "demo", "wyrm", 1, "kill", f.si, f.c.x, f.c.y)
+            log("AWE_FILM wyrm demo " .. serpent.line(r))
+        else
+            local ok = remote.call("awe", "boss", f.region, f.si, f.c.x - 4, f.c.y + 1, 2)
+            log("AWE_FILM boss started=" .. tostring(ok))
+        end
+    end
+    if t < 0 then return end
+    if t == 0 then p.clear_console(); log("AWE_FILM go tick " .. e.tick) end
+    local mad_t = (sp.mad_t or 6) * 60
+    if t == mad_t then
+        if not sp.boss then solo_mad(f) end
+    end
+    if t > mad_t and t % 20 == 0 and not f.killed then
+        if sp.dormant then
+            -- the woken mimic is a new entity: pick it up
+            for _, u in pairs(s.find_entities_filtered { position = f.c, radius = 40, name = { "awe-scrap-mimic", "awe-scrap-mimic-calm" } }) do
+                f.units = { u }
+            end
+        end
+        if sp.calm or sp.dormant then solo_drive(f) end
+    end
+    if t == (sp.die_t or 14) * 60 then solo_kill(f) end
+    if t == (sp.die_t or 14) * 60 + 600 then f.t0 = nil end
 end
 
 remote.add_interface("awe-film", I)

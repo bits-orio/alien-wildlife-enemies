@@ -1,0 +1,9 @@
+{
+  "name": "awe-hd-hulk-rig",
+  "version": "0.1.0",
+  "title": "Glacier Hulk HD evidence rig (dev only)",
+  "author": "bits-orio",
+  "description": "Dev-only, with dev/rig.sh and awe-film: the old (round 6) Glacier Hulk as a separate unit for side-by-side stills, a lineup scene on Aquilo and a calm-to-mad attack clip. Never released.",
+  "factorio_version": "2.1",
+  "dependencies": ["alien-wildlife-enemies", "awe-film"]
+}

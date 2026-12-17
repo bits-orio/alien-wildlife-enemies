@@ -1,0 +1,9 @@
+{
+  "name": "awe-hd-hulk-compress",
+  "version": "0.1.0",
+  "title": "Glacier Hulk HD: compressed sprites test (dev only)",
+  "author": "bits-orio",
+  "description": "Dev-only: adds the always-compressed flag to every Glacier Hulk HD sprite layer, for the compression comparison. Never released.",
+  "factorio_version": "2.1",
+  "dependencies": ["alien-wildlife-enemies"]
+}

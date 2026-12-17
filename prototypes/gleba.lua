@@ -20,6 +20,8 @@ if not mods["space-age"] then return end
 local S = require("prototypes.gleba_sprites")
 local FX = require("prototypes.gleba_fx")
 local FS = require("prototypes.sounds")
+local FP = require("prototypes.footsteps")   -- walking_sound + run-frame positions
+local HDS = require("prototypes.hd.stalker")   -- Mire Stalker HD sprites (detail round; 1.3x the old size)
 local G = "__alien-wildlife-enemies__/graphics/gleba/"
 
 local protos = {}
@@ -47,10 +49,11 @@ local function with_aggregation(def, n)
 end
 
 -- ── Mire Stalker ───────────────────────────────────────────────────────────
+local K = HDS.size            -- 1.3: legs, reach and boxes grow with the HD body
 local STALKER = {
-    height = 2.0,             -- torso drawn this high over its centre
-    hip = 1.6,                -- hip mount radius (projected)
-    foot = 5.4,               -- foot rest radius
+    height = HDS.height,      -- torso drawn this high over its centre (0.707 x its 3D height)
+    hip = 1.6 * K,            -- hip mount radius (projected; HDS.mounts has the exact hips)
+    foot = 5.4 * K,           -- foot rest radius
     legs = { 0.1, 0.3, 0.5, 0.7, 0.9 },
     groups = { 1, 3, 5, 2, 4 },
     speed = 0.25,
@@ -81,30 +84,20 @@ local function stalker_leg(name, speed)
     selectable_in_game = false,
     max_health = 100,
     target_position_randomisation_distance = 0.3,
-    minimal_step_size = 1.4,
+    minimal_step_size = 1.4 * K,
     stretch_force_scalar = 1.5,
-    initial_movement_speed = 0.06 * speed,
-    movement_acceleration = 0.03 * speed,
-    base_position_selection_distance = 5.5,
-    movement_based_position_selection_distance = 4,
-    knee_height = 2.4,
+    initial_movement_speed = 0.06 * speed * K,     -- longer legs swing further: same walking pace
+    movement_acceleration = 0.03 * speed * K,
+    base_position_selection_distance = 5.5 * K,
+    movement_based_position_selection_distance = 4 * K,
+    knee_height = 2.4 * K,
     knee_distance_factor = 0.42,
-    ankle_height = 0.25,
+    ankle_height = 0.25 * K,
     hip_flexibility = 0.7,
     walking_sound_volume_modifier = 0.6,
     upper_leg_dying_trigger_effects = { { position = 0.5, effect = { { type = "create-entity", entity_name = "awe-gleba-leg-die" } } } },
     lower_leg_dying_trigger_effects = { { position = 0.6, effect = { { type = "create-entity", entity_name = "awe-gleba-leg-die" } } } },
-    graphics_set = {
-        upper_part = leg_part(S.leg_thigh),
-        lower_part = leg_part(S.leg_shin),
-        upper_part_shadow = leg_part(S.leg_thigh, true),
-        lower_part_shadow = leg_part(S.leg_shin, true),
-        joint = sheet(S.leg_knee, "stalker"),
-        joint_shadow = sheet(S.leg_knee, "stalker", { draw_as_shadow = true }),
-        joint_render_layer = "under-elevated",
-        foot = sheet(S.leg_foot, "stalker"),
-        foot_shadow = sheet(S.leg_foot, "stalker", { draw_as_shadow = true }),
-    },
+    graphics_set = HDS.leg_graphics_set(),
 }
 end
 add(stalker_leg("awe-gleba-stalker-leg", STALKER.speed))
@@ -117,11 +110,12 @@ local function legs_spec(leg)
         local a = 2 * math.pi * o
         out[i] = {
             leg = leg,
-            mount_position = { math.sin(a) * STALKER.hip, -math.cos(a) * STALKER.hip * 0.8 + 0.25 },
+            mount_position = HDS.mounts[i] or { math.sin(a) * STALKER.hip, -math.cos(a) * STALKER.hip * 0.8 + 0.25 },
             ground_position = { math.sin(a) * STALKER.foot, -math.cos(a) * STALKER.foot },
             walking_group = STALKER.groups[i],
             leg_hit_the_ground_trigger = {
                 { type = "create-entity", entity_name = "awe-gleba-footfall" },
+                FP.stalker_leg_effect,   -- a footstep (aggregated: a pack does not stack)
                 trample(25, 0.9),
             },
             leg_hit_the_ground_when_attacking_trigger = {
@@ -136,6 +130,7 @@ end
 
 local FX = "__alien-wildlife-enemies__/graphics/gleba/fx/"
 local function torso(mad)
+    if HDS.torso then return HDS.torso(mad) end   -- HD: mad has its own, much hotter glow sheet
     local glow = mad and { 0.55, 1.0, 0.95 } or { 0.25, 1.0, 0.85 }     -- mad: a notch hotter
     local light = mad and { 0.35, 1.0, 0.9 } or { 0.2, 0.9, 0.75 }
     return {
@@ -153,6 +148,7 @@ end
 -- the crown's breathing (calm: slow teal), or when mad a fast flickering
 -- pulse with spores puffing off the chimneys (round 7, Gleba's anger cue)
 local function crown_life(mad)
+    if HDS.crown_life then return HDS.crown_life(mad) end
     local out = {
         { count = 1, render_layer = "air-object",
           animation = { filename = FX .. "pulse.png", size = 128, frame_count = 8, line_length = 8,
@@ -182,11 +178,11 @@ for tier, t in pairs(TIERS) do
         order = "gleba-z-awe-stalker-" .. tier,
         hidden_in_factoriopedia = true,
         flags = { "placeable-player", "placeable-enemy", "placeable-off-grid", "breaths-air", "not-repairable" },
-        collision_box = { { -1.5, -1.5 }, { 1.5, 1.5 } },
+        collision_box = { { -1.5 * K, -1.5 * K }, { 1.5 * K, 1.5 * K } },
         collision_mask = { layers = {} },
-        sticker_box = { { -1.5, -1.5 }, { 1.5, 1.5 } },
-        selection_box = { { -2.2, -2.2 }, { 2.2, 2.2 } },
-        drawing_box_vertical_extension = 3,
+        sticker_box = { { -1.5 * K, -1.5 * K }, { 1.5 * K, 1.5 * K } },
+        selection_box = { { -2.2 * K, -2.2 * K }, { 2.2 * K, 2.2 * K } },
+        drawing_box_vertical_extension = 3 * K,
         max_health = hp,
         healing_per_tick = hp / 600 / 60,
         resistances = {
@@ -249,13 +245,13 @@ if S.corpse then
         icon = "__space-age__/graphics/icons/big-stomper.png",
         hidden = true,
         flags = { "placeable-neutral", "placeable-off-grid", "not-on-map" },
-        selection_box = { { -2, -2 }, { 2, 2 } },
+        selection_box = { { -2 * K, -2 * K }, { 2 * K, 2 * K } },
         selectable_in_game = false,
         time_before_removed = 60 * 45,
         subgroup = "corpses",
         order = "c[corpse]-d[awe-stalker]",
         final_render_layer = "corpse",
-        animation = { layers = {
+        animation = { layers = HDS.corpse_layers() or {
             sheet(S.corpse, "stalker"),
             S.corpse_shadow and sheet(S.corpse_shadow, "stalker", { draw_as_shadow = true }) or nil,
         } },
@@ -263,19 +259,11 @@ if S.corpse then
 end
 
 -- ── Mire Skitterer ─────────────────────────────────────────────────────────
-local function anim(key, speed, mad)
-    local layers = { sheet(S["skitter_" .. key], "skitter", { animation_speed = speed }) }
-    if S["skitter_" .. key .. "_glow"] then
-        layers[#layers + 1] = sheet(S["skitter_" .. key .. "_glow"], "skitter",
-            { animation_speed = speed, draw_as_glow = true, blend_mode = "additive", tint = mad and { 1.0, 0.55, 0.85 } or { 1.0, 0.35, 0.72 } })
-    end
-    if S["skitter_" .. key .. "_shadow"] then
-        layers[#layers + 1] = sheet(S["skitter_" .. key .. "_shadow"], "skitter", { animation_speed = speed, draw_as_shadow = true })
-    end
-    return { layers = layers }
-end
+-- HD round: sheets and layer builders in prototypes/hd/skitterer.lua (renders
+-- from dev/blender/hd/skitterer/); calm and mad have their own glow sheets.
+local SKHD = require("prototypes.hd.skitterer")
 
-if S.skitter_run then
+do
     add({
         type = "corpse",
         name = "awe-gleba-skitterer-corpse",
@@ -288,7 +276,7 @@ if S.skitter_run then
         subgroup = "corpses",
         order = "c[corpse]-d[awe-skitterer]",
         final_render_layer = "lower-object-above-shadow",
-        animation = anim("corpse", 1),
+        animation = SKHD.corpse(),
     })
 
     local function skitterer(mad)
@@ -312,21 +300,21 @@ if S.skitter_run then
         radar_range = 0,
         vision_distance = 24,
         movement_speed = mad and 0.184 or 0.17,           -- mad (round 7): +8%
-        distance_per_frame = S.skitter_run.distance_per_frame or 0.11,
+        distance_per_frame = SKHD.distance_per_frame,
         rotation_speed = 0.05,
         distraction_cooldown = 120,
         min_pursue_time = 600,
         max_pursue_distance = 40,
         impact_category = "organic",
-        light = { intensity = mad and 0.5 or 0.35, size = mad and 4 or 3.5, color = { 1.0, 0.35, 0.72 }, minimum_darkness = 0.2 },
+        light = { intensity = mad and 0.65 or 0.35, size = mad and 5 or 3.5, color = mad and { 1.0, 0.55, 0.85 } or { 1.0, 0.35, 0.72 }, minimum_darkness = 0.2 },
         -- calm: a slow pink breath; mad: hotter, a fast flicker and spores puffing
         stateless_visualisation = {
             { count = 1, render_layer = "object",
               animation = { filename = "__alien-wildlife-enemies__/graphics/gleba/fx/pulse.png", size = 128, frame_count = 8, line_length = 8,
                   animation_speed = mad and 0.5 or 0.1, scale = 0.3, shift = { 0, -0.35 },
                   frame_sequence = mad and { 1, 4, 2, 6, 3, 8, 5, 7 } or nil,
-                  tint = mad and { 1.0, 0.45, 0.8, 0.55 } or { 0.6, 0.2, 0.45, 0.3 }, blend_mode = "additive", draw_as_glow = true } },
-            mad and { period = 14, probability = 0.8, count = 1, render_layer = "object",
+                  tint = mad and { 1.0, 0.55, 0.85, 0.7 } or { 0.6, 0.2, 0.45, 0.3 }, blend_mode = "additive", draw_as_glow = true } },
+            mad and { period = 6, probability = 0.9, count = 2, render_layer = "object",     -- HD round: more spores
               animation = { filename = "__alien-wildlife-enemies__/graphics/gleba/fx/glob.png", size = 48, frame_count = 4, line_length = 4,
                   animation_speed = 0.25, scale = 0.12, shift = { 0, -0.4 }, tint = { 1.0, 0.5, 0.85, 0.8 }, blend_mode = "additive", draw_as_glow = true },
               offset_x = { -0.2, 0.2 }, offset_y = { -0.1, 0.2 }, speed_y = { -0.012, -0.004 },
@@ -339,7 +327,8 @@ if S.skitter_run then
         dying_sound = with_aggregation(FS.skitterer.death, 2),
         working_sound = FS.voice("skitterer", mad, 8),
         warcry = with_aggregation(FS.skitterer.aggro, 2),
-        run_animation = anim("run", 1, mad),
+        walking_sound = FP.skitterer.walking_sound, running_sound_animation_positions = FP.skitterer.positions,
+        run_animation = SKHD.run(mad),
         attack_parameters = {
             type = "projectile",
             ammo_category = "melee",
@@ -354,7 +343,7 @@ if S.skitter_run then
                 } } },
             },
             sound = with_aggregation(mad and FS.skitterer.attack_mad or FS.skitterer.attack, 3),
-            animation = anim("attack", 0.4, mad),
+            animation = SKHD.attack(mad),
         },
     }
     end

@@ -1,0 +1,9 @@
+{
+  "name": "awe-mite-hd",
+  "version": "0.1.0",
+  "title": "AWE Cinder Mite HD evidence rig (dev only)",
+  "author": "bits-orio",
+  "description": "Dev-only mod for the Cinder Mite HD round: an 'old mite' unit drawn with the pre-HD sheets, lineups beside vanilla biters for stills, and the calm-to-mad clip scene. Never released.",
+  "factorio_version": "2.1",
+  "dependencies": ["alien-wildlife-enemies"]
+}

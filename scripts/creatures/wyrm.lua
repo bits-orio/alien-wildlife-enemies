@@ -24,7 +24,7 @@ local function in_home_region(surface, x, y)         -- Vulcanus only
 end
 
 local wyrm = {}
-local SHEETS = require("prototypes.wyrm_sheets") -- direction counts of the art
+local SHEETS = require("prototypes.hd.wyrm") -- direction counts of the art (HD sheets)
 local function dirs_of(part) return SHEETS[part].dirs, SHEETS[part].shadow_dirs end
 
 local MAX_PER_SURFACE = 2
@@ -77,8 +77,13 @@ local SPEC = {
     bite = "awe-wyrm-bite", crush = "awe-wyrm-crush", bite_every = 13, crush_every = 7, reach = 1.5,
     -- calm: dim amber-orange veins; hunting: deep lava red with a bright core
     -- the art's seams are neutral (round 7b): these tints alone give the hue
-    glow_tint = { calm = { 0.85, 0.4, 0.09, 1 }, hunt = { 1, 0.22, 0.1, 1 } },
-    light = { calm = { 3, 0.35, { 1, 0.5, 0.15 } }, hunt = { 5.5, 1, { 1, 0.16, 0.06 } }, color = { 1, 0.45, 0.12 } },
+    -- HD round: hunting pushed to a deeper, more saturated lava red (the user)
+    glow_tint = { calm = { 0.85, 0.4, 0.09, 1 }, hunt = { 1, 0.1, 0.025, 1 } },
+    light = { calm = { 3, 0.35, { 1, 0.5, 0.15 } }, hunt = { 5.5, 1, { 1, 0.1, 0.03 } }, color = { 1, 0.45, 0.12 } },
+    -- HD round: the body swims through the ground in height (scripts/crosser.lua
+    -- spec.arch): up from under a rubble rim at each hole, a hump, then a swim wave
+    arch = { rise = 3.2, sink = 0.55, hump = 0.8, cruise = 0.3, swim = 0.22, wave = 13,
+        lip_front = "awe-wyrm-lip-front", lip_back = "awe-wyrm-lip-back" },
     death_tint = { 1, 1, 1, 1 }, husk_tint = { 0.42, 0.39, 0.37, 1 }, husk_ttl = 900,
     drip = "awe-wyrm-drip", drip_every = 30,
     bloom = "awe-wyrm-bloom",

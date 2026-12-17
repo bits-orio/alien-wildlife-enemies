@@ -2,13 +2,15 @@
 --
 -- The wyrm is not an entity: scripts/crosser.lua draws it with render
 -- objects targeted at one invisible hitbox per segment. Every segment type
--- is an AnimationPrototype whose 64 frames are its 64 directions (frame d
--- faces orientation d/64, clockwise from north), picked with
--- animation_frame at animation_speed 0; the head has one per mandible pose.
--- Each has an additive glow twin (tinted by script: dull red calm, white-
--- yellow hunting) and a draw_as_shadow twin. Sheets come from
--- dev/blender/wyrm.py + wyrm_post.py (geometry in
--- wyrm_sheets.lua), effect sprites from wyrm_fx.py.
+-- is an AnimationPrototype whose frames are its directions (frame d faces
+-- orientation d/dirs, clockwise from north), picked with animation_frame at
+-- animation_speed 0; the head has one per mandible pose. Each has an
+-- additive glow twin (tinted by script: amber calm, lava red hunting) and a
+-- draw_as_shadow twin. HD round: sheets from dev/blender/hd/wyrm/wyrm_hd.py
+-- + wyrm_hd_post.py (geometry in prototypes/hd/wyrm.lua: colour 128 px per
+-- tile at scale 0.25, glow and shadow 64 px per tile at scale 0.5), plus
+-- the rubble rim at the holes (crosser spec.arch); effect sprites from
+-- dev/blender/wyrm/wyrm_fx.py.
 --
 -- Damage is prototype work, not script work: bites are explosions whose
 -- area trigger deals "awe-wildlife" damage to forces the enemy attacks (no
@@ -16,26 +18,27 @@
 if not mods["space-age"] then return end
 
 local FS = require("prototypes.sounds")
-local SHEETS = require("prototypes.wyrm_sheets")
-local G = "__alien-wildlife-enemies__/graphics/wyrm/"
+local SHEETS = require("prototypes.hd.wyrm")
+local G = "__alien-wildlife-enemies__/graphics/wyrm/"   -- effects (plumes, cracks, drips)
+local HG = SHEETS.dir                                    -- the HD segment sheets
 
 local protos = {}
 local function add(p) protos[#protos + 1] = p end
 
 -- ── segment sprites ────────────────────────────────────────────────────────
-for part, f in pairs(SHEETS) do
+for part, f in pairs(SHEETS) do if type(f) == "table" and f.dirs then
     local function anim(name, file, extra)
         local a = {
-            type = "animation", name = name, filename = G .. file,
+            type = "animation", name = name, filename = HG .. file,
             width = f.width, height = f.height, frame_count = f.dirs, line_length = f.line_length,
-            scale = 0.5, shift = f.shift, animation_speed = 1,
+            scale = f.scale or 0.5, shift = f.shift, animation_speed = 1,
         }
         for k, v in pairs(extra or {}) do a[k] = v end
         add(a)
     end
     local function glow(name, file)
         add({
-            type = "animation", name = name, filename = G .. file,
+            type = "animation", name = name, filename = HG .. file,
             width = f.glow_width, height = f.glow_height, frame_count = f.dirs, line_length = f.line_length,
             scale = f.glow_scale or 1, shift = f.shift, animation_speed = 1, blend_mode = "additive", draw_as_glow = true,
         })
@@ -50,10 +53,17 @@ for part, f in pairs(SHEETS) do
         glow("awe-wyrm-" .. part .. "-glow", part .. "-glow.png")
     end
     add({
-        type = "animation", name = "awe-wyrm-" .. part .. "-shadow", filename = G .. part .. "-shadow.png",
+        type = "animation", name = "awe-wyrm-" .. part .. "-shadow", filename = HG .. part .. "-shadow.png",
         width = f.shadow_width, height = f.shadow_height, frame_count = f.shadow_dirs or f.dirs, line_length = f.line_length,
-        scale = 1, shift = f.shadow_shift, draw_as_shadow = true, animation_speed = 1,
+        scale = f.shadow_scale or 1, shift = f.shadow_shift, draw_as_shadow = true, animation_speed = 1,
     })
+end end
+
+-- the rubble rim at the holes (crosser spec.arch): front half over the
+-- sinking body, back half (and the pit) under it
+for side, l in pairs(SHEETS.lip or {}) do
+    add({ type = "sprite", name = "awe-wyrm-lip-" .. side, filename = HG .. "lip-" .. side .. ".png",
+        width = l.width, height = l.height, scale = l.scale, shift = l.shift })
 end
 
 -- ── plumes: embers, a pulsing glow over the body, its light, heat haze ────
@@ -61,6 +71,8 @@ end
 -- staggers animation_offset per segment, so the pulse runs down the body.
 -- Drawn at the segment's back (target offset 0.9 tiles up).
 -- round 7: the mad (hunt) plume pulses faster
+local RED = { 1, 0.32, 0.22, 1 }   -- HD round: the hunting plume leans to deep lava red
+local RED_PULSE = { 0.55, 0.11, 0.06, 1 }   -- ... and its body-wide pulse is dimmer, so the HD shell still reads
 for mood, speed in pairs({ calm = 0.25, hunt = 0.65 }) do
     local function layer(file, w, h, scale, shift, extra)
         local l = { filename = G .. "plume-" .. mood .. "-" .. file .. ".png", width = w, height = h, frame_count = 32,
@@ -72,9 +84,9 @@ for mood, speed in pairs({ calm = 0.25, hunt = 0.65 }) do
         type = "animation", name = "awe-wyrm-plume-" .. mood, animation_speed = speed,
         layers = {
             layer("haze", 56, 120, 1, { 0, -1.19 }),
-            layer("pulse", 56, 48, 4, { 0, 0.9 }, { blend_mode = "additive" }),
-            layer("light", 56, 48, 4.6, { 0, 0.9 }, { draw_as_light = true }),
-            layer("embers", 96, 224, 0.5, { 0, -1.13 }, { blend_mode = "additive", draw_as_glow = true }),
+            layer("pulse", 56, 48, 4, { 0, 0.9 }, { blend_mode = "additive", tint = mood == "hunt" and RED_PULSE or nil }),
+            layer("light", 56, 48, 4.6, { 0, 0.9 }, { draw_as_light = true, tint = mood == "hunt" and RED or nil }),
+            layer("embers", 96, 224, 0.5, { 0, -1.13 }, { blend_mode = "additive", draw_as_glow = true, tint = mood == "hunt" and RED or nil }),
         },
     })
 end

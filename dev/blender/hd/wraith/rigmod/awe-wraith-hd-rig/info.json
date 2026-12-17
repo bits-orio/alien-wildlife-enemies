@@ -1,0 +1,9 @@
+{
+  "name": "awe-wraith-hd-rig",
+  "version": "0.1.0",
+  "title": "AWE Arc Wraith HD lineup rig (dev only)",
+  "author": "bits-orio",
+  "description": "Dev-only: the old round-3 wraith sheets as plain animations, and a lineup of old, new calm, new mad and vanilla neighbours for stills. Never released.",
+  "factorio_version": "2.1",
+  "dependencies": ["alien-wildlife-enemies", "awe-film"]
+}

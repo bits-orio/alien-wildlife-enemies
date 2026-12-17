@@ -12,17 +12,19 @@ render scripts are in `dev/blender/`.
 
 ## Sound
 
-The creature voices in `sound/` were generated for this mod on the author's
-own machine with Stable Audio 3 small-sfx (Stability AI; its text encoder is
-Google's T5Gemma), then edited, looped and levelled by hand. Only the
-generated audio ships here; no model files do.
+The creature voices, footsteps and wingbeats in `sound/` were generated for this mod on the author's
+own machine with MOSS-SoundEffect v2.0 (OpenMOSS and MOSS AI; a 1.3B
+text-to-sound diffusion model, released under the Apache License 2.0). Each
+voice is a short real-animal call (lion, hawk, frog, rat and so on) from the
+model, pitched and stretched like tape for the creature's size, layered with
+one or two quiet foley sounds from the same model, given a sub layer for the
+bosses and an outdoor reverb, then levelled to the loudness of vanilla biter
+sounds. The footsteps (`step-*.ogg`) and wingbeats (`wing-*.ogg`) come from the same
+model, cut and levelled against the vanilla biter steps. Only the generated audio ships here; no model files do.
 
-Under the Stability AI Community License (5 July 2024) the outputs belong to
-the person who generated them and are not "Derivative Works" of the model, so
-its distribution and attribution clauses (which cover the model itself) do
-not apply to these files. The Gemma Terms of Use (section 3.3) likewise claim
-no rights in outputs. Both still ask that outputs are used lawfully and
-within their acceptable-use policies, and not used to train other AI models.
+The model card names Apache-2.0 as the licence (a permissive licence; it
+puts no restriction on generated output and needs no attribution for it);
+MOSS-SoundEffect is credited here as a courtesy.
 
 Sounds a creature lacks fall back to vanilla Factorio sounds, which are not
 redistributed here.

@@ -1,0 +1,8 @@
+{
+  "name": "awe-old-skitter",
+  "version": "0.0.1",
+  "title": "AWE dev: old Scrap Skitter for comparison stills",
+  "author": "dev",
+  "factorio_version": "2.1",
+  "dependencies": ["alien-wildlife-enemies"]
+}

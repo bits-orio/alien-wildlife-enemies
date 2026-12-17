@@ -1,0 +1,9 @@
+{
+  "name": "awe-mimic-old",
+  "version": "0.0.1",
+  "title": "AWE dev: old Scrap Mimic stand-ins",
+  "author": "dev",
+  "factorio_version": "2.1",
+  "description": "Dev-only (HD comparison stills): static simple-entities showing the old v3 mimic run frame and dormant heap.",
+  "dependencies": ["alien-wildlife-enemies"]
+}

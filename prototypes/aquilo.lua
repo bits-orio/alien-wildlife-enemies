@@ -24,9 +24,11 @@ if not mods["space-age"] then return end
 
 local FX = require("prototypes.aquilo_fx")
 local FS = require("prototypes.sounds")
-local SC = require("prototypes.aquilo_sprites_crawler")
-local SH = require("prototypes.aquilo_sprites_hulk")
-local SR = require("prototypes.aquilo_sprites_harrier")
+local FP = require("prototypes.footsteps")   -- walking_sound + run-frame positions
+local SC = require("prototypes.aquilo_sprites_crawler")   -- pre-HD crawler sheets (fallback)
+local SCH = require("prototypes.hd.rimecrawler")          -- HD Rime Crawler (dev/blender/hd/rimecrawler)
+local SH = require("prototypes.hd.glacierhulk")           -- HD Glacier Hulk (dev/blender/hd/glacierhulk)
+local SR = require("prototypes.hd.shardharrier")          -- HD Shard Harrier (dev/blender/hd/shardharrier)
 local G = "__alien-wildlife-enemies__/graphics/aquilo/"
 
 local CALM, HUNT = { 0.25, 0.85, 1.0 }, { 0.55, 0.36, 1.0 }
@@ -48,10 +50,10 @@ local function sheet(m, sub, extra)
     if m.frame_count and m.frame_count > 1 then t.frame_count = m.frame_count end
     if #m.filenames > 1 then
         t.filenames = {}
-        for i, f in pairs(m.filenames) do t.filenames[i] = G .. sub .. "/" .. f end
+        for i, f in pairs(m.filenames) do t.filenames[i] = (m.dir or (G .. sub .. "/")) .. f end
         t.lines_per_file = m.lines_per_file
     else
-        t.filename = G .. sub .. "/" .. m.filenames[1]
+        t.filename = (m.dir or (G .. sub .. "/")) .. m.filenames[1]
     end
     for k, v in pairs(extra or {}) do t[k] = v end
     return t
@@ -105,9 +107,16 @@ local function corpse(name, S, sub, key, opts)
 end
 
 -- ── Rime Crawler ───────────────────────────────────────────────────────────
-if SC.run then
-    corpse("awe-rime-crawler-corpse", SC, "crawler", "corpse",
-        { icon = "__base__/graphics/icons/medium-biter.png", box = { { -0.5, -0.5 }, { 0.5, 0.5 } }, ttl = 60 * 25, patch = 0.22 })
+-- HD detail round: SCH builds the HD layers (calm and hunting glow sheets of
+-- their own); the pre-HD sheets (SC) remain the fallback until removed.
+local HDC = SCH.run ~= nil
+local function crawler_anim(key, mood, speed, tint)
+    if HDC then return SCH.anim(key, mood, speed, tint) end
+    return anim(SC, "crawler", key, speed, tint)
+end
+if HDC or SC.run then
+    local cbox = { icon = "__base__/graphics/icons/medium-biter.png", box = { { -0.65, -0.65 }, { 0.65, 0.65 } }, ttl = 60 * 25, patch = 0.29 }
+    if HDC then add(SCH.corpse("awe-rime-crawler-corpse", cbox)) else corpse("awe-rime-crawler-corpse", SC, "crawler", "corpse", cbox) end
     for _, mood in pairs({ "calm", "hunt" }) do
         local hunting = mood == "hunt"
         add({
@@ -119,20 +128,22 @@ if SC.run then
             max_health = 90, healing_per_tick = 0.01,
             resistances = { { type = "physical", decrease = 2, percent = 10 }, { type = "fire", percent = -40 },
                 { type = "poison", percent = 50 }, { type = "awe-wildlife", percent = 100 } },
-            collision_box = { { -0.25, -0.25 }, { 0.25, 0.25 } },
-            selection_box = { { -0.75, -0.85 }, { 0.75, 0.55 } },
-            sticker_box = { { -0.4, -0.4 }, { 0.4, 0.4 } },
+            -- HD review 2: the crawler is drawn 1.3x bigger (about a vanilla small biter)
+            collision_box = { { -0.3, -0.3 }, { 0.3, 0.3 } },
+            selection_box = { { -0.85, -1.05 }, { 0.85, 0.6 } },
+            sticker_box = { { -0.5, -0.5 }, { 0.5, 0.5 } },
             collision_mask = { layers = { player = true, train = true, is_object = true }, not_colliding_with_itself = true },
             absorptions_to_join_attack = { pollution = 0 },
             ai_settings = { allow_try_return_to_spawner = false, destroy_when_commands_fail = false, join_attacks = false },
             radar_range = 0, vision_distance = 24,
             movement_speed = hunting and 0.2 * MAD.speed or 0.12,
-            distance_per_frame = hunting and 0.069 or 0.075,
+            -- HD: the legs' stride (the hunting twin's legs cycle a touch quicker)
+            distance_per_frame = HDC and SCH.distance_per_frame * (hunting and 0.92 or 1) or (hunting and 0.069 or 0.075),
             rotation_speed = 0.05,
             distraction_cooldown = 120, min_pursue_time = 600, max_pursue_distance = 40,
             impact_category = "glass",
             light = hunting and { intensity = 0.55, size = 4.8, color = HUNT_HOT, minimum_darkness = 0.15 }
-                or { intensity = 0.3, size = 3, color = CALM, minimum_darkness = 0.15 },
+                or { intensity = HDC and 0.4 or 0.3, size = HDC and 3.6 or 3, color = CALM, minimum_darkness = 0.15 },
             damaged_trigger_effect = { type = "create-entity", entity_name = "awe-aquilo-crawler-bite",
                 offset_deviation = { { -0.2, -0.2 }, { 0.2, 0.2 } } },
             dying_explosion = "awe-aquilo-crawler-shatter",
@@ -140,14 +151,16 @@ if SC.run then
             dying_sound = with_aggregation(FS.rimecrawler.death, 3),
             working_sound = FS.voice("rimecrawler", hunting, 7),
             warcry = with_aggregation(FS.rimecrawler.aggro, 2),
-            run_animation = anim(SC, "crawler", "run", 1, glow_tint(hunting and HUNT_HOT or CALM, hunting and 0.9 or 0.45)),
+            -- HD glow sheets carry the crystals' luminance (the old ones were flat masks): stronger tints
+            walking_sound = FP.rimecrawler.walking_sound, running_sound_animation_positions = FP.rimecrawler.positions,
+            run_animation = crawler_anim("run", mood, 1, glow_tint(hunting and HUNT_HOT or CALM, HDC and (hunting and 1 or 0.75) or (hunting and 0.9 or 0.45))),
             attack_parameters = {
                 type = "projectile", ammo_category = "melee",
                 cooldown = hunting and 35 * MAD.cooldown or 35, cooldown_deviation = 0.15, range = 0.8, range_mode = "bounding-box-to-bounding-box",
                 ammo_type = { target_type = "entity", action = hit(12, { { type = "create-entity", entity_name = "awe-aquilo-crawler-bite" } },
                     hunting and FX.MAD_BURST(0.45, 2) or nil) },
                 sound = with_aggregation(hunting and FS.rimecrawler.attack_mad or FS.rimecrawler.attack, 3),
-                animation = anim(SC, "crawler", "attack", hunting and 0.4 / MAD.cooldown or 0.4, glow_tint(hunting and HUNT_HOT or HUNT, hunting and 1 or 0.8)),
+                animation = crawler_anim("attack", mood, hunting and 0.4 / MAD.cooldown or 0.4, glow_tint(hunting and HUNT_HOT or HUNT, (hunting or HDC) and 1 or 0.8)),
             },
         })
     end
@@ -200,6 +213,7 @@ if SH.run then
                 dying_sound = FS.glacierhulk.death,
                 working_sound = FS.voice("glacierhulk", hunting, 6),
                 warcry = FS.glacierhulk.aggro,
+                walking_sound = FP.glacierhulk.walking_sound, running_sound_animation_positions = FP.glacierhulk.positions,
                 run_animation = anim(SH, "hulk", "run", 1, glow_tint(hunting and HUNT_HOT or CALM, hunting and 1 or 0.7)),
                 -- the ground-pound: warmup frames lift the fists, the slam lands with the hit
                 -- (mad: the whole pound runs 1 / 0.88 times as fast)
@@ -207,9 +221,10 @@ if SH.run then
                     warmup_frame_sequence = { 1, 2, 3, 4 }, warmup_animation_speed = 0.1 / pace,
                     warmup2_frame_sequence = { 4 },
                     attacking_frame_sequence = { 5, 6, 6 }, attacking_animation_speed = 0.12 / pace,
-                    cooldown_frame_sequence = { 7 }, cooldown_animation_speed = 0.05 / pace,
+                    -- HD sheets keep all 8 pound frames: 7 recovers, 8 is back to stance
+                    cooldown_frame_sequence = { 7, 8 }, cooldown_animation_speed = 0.05 / pace,
                     prepared_frame_sequence = { 4 }, prepared_animation_speed = 0.1 / pace,
-                    back_to_walk_frame_sequence = { 7 }, back_to_walk_animation_speed = 0.2 / pace,
+                    back_to_walk_frame_sequence = { 8 }, back_to_walk_animation_speed = 0.2 / pace,
                 },
                 attack_parameters = {
                     type = "projectile", ammo_category = "melee",
@@ -228,7 +243,7 @@ end
 -- ── Shard Harrier ──────────────────────────────────────────────────────────
 if SR.run then
     corpse("awe-shard-harrier-corpse", SR, "harrier", "corpse",
-        { icon = "__base__/graphics/icons/small-biter.png", box = { { -0.8, -0.8 }, { 0.8, 0.8 } }, ttl = 60 * 25, patch = 0.25 })
+        { icon = "__base__/graphics/icons/small-biter.png", box = { { -1.2, -1.0 }, { 1.2, 1.0 } }, ttl = 60 * 25, patch = 0.4 })
     for _, mood in pairs({ "calm", "hunt" }) do
         local hunting = mood == "hunt"
         add({
@@ -242,9 +257,10 @@ if SR.run then
                 { type = "poison", percent = 60 }, { type = "awe-wildlife", percent = 100 } },
             collision_box = { { -0.3, -0.3 }, { 0.3, 0.3 } },
             collision_mask = { layers = {} },
-            selection_box = { { -0.9, -2.3 }, { 0.9, -0.7 } },
-            sticker_box = { { -0.5, -2.0 }, { 0.5, -1.0 } },
-            drawing_box_vertical_extension = 2,
+            -- HD review 2: dragon wings ~3.9 tiles across, body 1.2 tiles up on screen
+            selection_box = { { -1.5, -2.1 }, { 1.5, -0.5 } },
+            sticker_box = { { -0.7, -1.6 }, { 0.7, -0.8 } },
+            drawing_box_vertical_extension = 3,
             render_layer = "air-object",
             has_belt_immunity = true,
             affected_by_tiles = false,
@@ -252,12 +268,12 @@ if SR.run then
             ai_settings = { allow_try_return_to_spawner = false, destroy_when_commands_fail = false, join_attacks = false },
             radar_range = 0, vision_distance = 26,
             movement_speed = hunting and 0.19 * MAD.speed or 0.11,
-            distance_per_frame = hunting and 0.64 or 0.7,
+            distance_per_frame = hunting and 0.5 or 0.55,   -- HD: a 12-frame wingbeat
             rotation_speed = 0.035,
             distraction_cooldown = 120, min_pursue_time = 600, max_pursue_distance = 30,
             impact_category = "glass",
-            light = hunting and { intensity = 0.55, size = 5.5, color = HUNT_HOT, minimum_darkness = 0.15, shift = { 0, -1.6 } }
-                or { intensity = 0.3, size = 3.5, color = CALM, minimum_darkness = 0.15, shift = { 0, -1.6 } },
+            light = hunting and { intensity = 0.55, size = 5.5, color = HUNT_HOT, minimum_darkness = 0.15, shift = { 0, -1.2 } }
+                or { intensity = 0.3, size = 3.5, color = CALM, minimum_darkness = 0.15, shift = { 0, -1.2 } },
             dying_explosion = "awe-aquilo-harrier-shatter",
             corpse = "awe-shard-harrier-corpse",
             dying_sound = with_aggregation(FS.shardharrier.death, 2),
@@ -265,7 +281,8 @@ if SR.run then
             warcry = with_aggregation(FS.shardharrier.aggro, 2),
             -- the hunting harrier's whole body shifts warm violet (its plates'
             -- opal fire turns magenta), the calm one stays cool: distinct at range
-            run_animation = anim(SR, "harrier", "run", 1, glow_tint(hunting and HUNT_HOT or CALM, hunting and 1 or 0.5), nil,
+            walking_sound = FP.shardharrier.walking_sound, running_sound_animation_positions = FP.shardharrier.positions,
+            run_animation = anim(SR, "harrier", "run", 1, glow_tint(hunting and HUNT_HOT or CALM, hunting and 1 or 0.75), nil,
                 hunting and { 1.0, 0.68, 1.0 } or { 0.72, 0.95, 1.0 }),
             attack_parameters = {
                 type = "projectile", ammo_category = "melee",

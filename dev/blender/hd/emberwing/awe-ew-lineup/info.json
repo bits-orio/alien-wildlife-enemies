@@ -1,0 +1,9 @@
+{
+  "name": "awe-ew-lineup",
+  "version": "0.1.0",
+  "title": "AWE Emberwing HD lineup (dev only)",
+  "author": "bits-orio",
+  "description": "Dev-only: the old Emberwing as its own unit (awe-ew-old) and a lineup of new calm, new mad, old, a medium spitter, a destroyer and a defender on Vulcanus, for the HD round's evidence stills. Never released.",
+  "factorio_version": "2.1",
+  "dependencies": ["alien-wildlife-enemies", "awe-film"]
+}

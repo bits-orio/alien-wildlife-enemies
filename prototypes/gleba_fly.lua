@@ -11,12 +11,18 @@
 if not mods["space-age"] then return end
 
 local S = require("prototypes.gleba_sprites")
-if not S.fly_fly then return end
+-- HD sheets (dev/blender/hd/bloatfly, HD-SPEC): colour 128 px/tile, glow and
+-- shadow 64 px/tile, a calm and a mad glow sheet; used whenever present
+local hd_ok, HD = pcall(require, "prototypes.hd.bloatfly")
+if not hd_ok then HD = nil end
+if not S.fly_fly and not HD then return end
 local FS = require("prototypes.sounds")
+local FP = require("prototypes.footsteps")   -- walking_sound + run-frame positions
 local util = require("util")
 local smoke_animations = require("__base__.prototypes.entity.smoke-animations")
 
 local G = "__alien-wildlife-enemies__/graphics/gleba/"
+local ICON = HD and "__alien-wildlife-enemies__/graphics/hd/bloatfly/icon.png" or G .. "bloatfly/icon.png"
 local ACID = { 0.78, 1.0, 0.23 }
 local protos = {}
 local function add(p) protos[#protos + 1] = p end
@@ -37,7 +43,35 @@ local function sheet(m, extra)
     return t
 end
 
-local function anim(key, speed, glow_tint)
+local function hd_sheet(m, extra)
+    local t = { width = m.width, height = m.height, line_length = m.line_length, direction_count = m.direction_count,
+        shift = m.shift, scale = m.scale, surface = "gleba", usage = "enemy" }
+    if m.frame_count and m.frame_count > 1 then t.frame_count = m.frame_count end
+    if #m.filenames > 1 then
+        t.filenames = m.filenames
+        t.lines_per_file = m.lines_per_file
+    else
+        t.filename = m.filenames[1]
+    end
+    for k, v in pairs(extra or {}) do t[k] = v end
+    return t
+end
+
+-- calm picks the calm glow sheet (dimmer, deeper green); the HD glow sheets
+-- carry their own colour, so they are drawn untinted
+local function anim(key, speed, glow_tint, calm)
+    local H = HD and HD[key]
+    if H then
+        local layers = { hd_sheet(H.color, { animation_speed = speed }) }
+        local g = (calm and H.glowcalm) or H.glow
+        if g then
+            layers[#layers + 1] = hd_sheet(g, { animation_speed = speed, draw_as_glow = true, blend_mode = "additive" })
+        end
+        if H.shadow then
+            layers[#layers + 1] = hd_sheet(H.shadow, { animation_speed = speed, draw_as_shadow = true })
+        end
+        return { layers = layers }
+    end
     local layers = { sheet(S["fly_" .. key], { animation_speed = speed }) }
     if S["fly_" .. key .. "_glow"] then
         layers[#layers + 1] = sheet(S["fly_" .. key .. "_glow"], { animation_speed = speed, draw_as_glow = true, blend_mode = "additive", tint = glow_tint })
@@ -138,7 +172,7 @@ explosion("awe-gleba-bloatfly-splash", list(
 ), { intensity = 0.9, size = 6, color = { 0.7, 1, 0.3 } })
 -- the spit leaves the fly: an acid-green burst at its mouth, drawn up there
 add({
-    type = "explosion", name = "awe-gleba-bloatfly-muzzle", hidden = true, flags = { "not-on-map" }, height = 1.9,
+    type = "explosion", name = "awe-gleba-bloatfly-muzzle", hidden = true, flags = { "not-on-map" }, height = HD and 2.1 or 1.9,
     animations = { { filename = G .. "fx/pulse.png", size = 128, frame_count = 8, line_length = 8, animation_speed = 0.8,
         scale = 0.32, tint = premul(ACID, 0.9), blend_mode = "additive", draw_as_glow = true } },
     light = { intensity = 0.8, size = 4, color = { 0.7, 1, 0.3 } },
@@ -196,14 +230,14 @@ local function mouths()
     local out = {}
     for k = 0, 15 do
         local a = k / 16 * 2 * math.pi
-        out[#out + 1] = { k / 16, { math.sin(a) * 0.45, -1.9 - math.cos(a) * 0.3 } }
+        out[#out + 1] = { k / 16, HD and { math.sin(a) * 0.95, -2.08 - math.cos(a) * 0.67 } or { math.sin(a) * 0.45, -1.9 - math.cos(a) * 0.3 } }
     end
     return out
 end
 
 -- ── the fly ────────────────────────────────────────────────────────────────
 add({
-    type = "corpse", name = "awe-gleba-bloatfly-corpse", icon = G .. "bloatfly/icon.png", icon_size = 64, hidden = true,
+    type = "corpse", name = "awe-gleba-bloatfly-corpse", icon = ICON, icon_size = 64, hidden = true,
     flags = { "placeable-neutral", "placeable-off-grid", "not-on-map" },
     selection_box = { { -0.6, -0.6 }, { 0.6, 0.6 } }, selectable_in_game = false,
     time_before_removed = 60 * 30, subgroup = "corpses", order = "c[corpse]-d[awe-bloatfly]",
@@ -215,7 +249,7 @@ local function fly(name, calm)
     return {
         type = "unit",
         name = name,
-        icon = G .. "bloatfly/icon.png", icon_size = 64,
+        icon = ICON, icon_size = 64,
         subgroup = "enemies", order = calm and "gleba-z-awe-bloatfly-calm" or "gleba-z-awe-bloatfly",
         hidden_in_factoriopedia = calm or nil,
         flags = { "placeable-player", "placeable-enemy", "placeable-off-grid", "not-repairable", "breaths-air", "get-by-unit-number" },
@@ -224,9 +258,9 @@ local function fly(name, calm)
         resistances = { { type = "poison", percent = 70 }, { type = "acid", percent = 50 }, { type = "awe-wildlife", percent = 100 } },
         collision_box = { { -0.3, -0.3 }, { 0.3, 0.3 } },
         collision_mask = { layers = {} },               -- flies over walls, rock and pillars
-        selection_box = { { -0.9, -3.0 }, { 0.9, -1.3 } },
-        hit_visualization_box = { { -0.5, -2.6 }, { 0.5, -1.7 } },
-        sticker_box = { { -0.5, -2.6 }, { 0.5, -1.7 } },
+        selection_box = HD and { { -1.2, -3.3 }, { 1.2, -1.3 } } or { { -0.9, -3.0 }, { 0.9, -1.3 } },   -- HD fly is 1.5x
+        hit_visualization_box = HD and { { -0.7, -2.8 }, { 0.7, -1.8 } } or { { -0.5, -2.6 }, { 0.5, -1.7 } },
+        sticker_box = HD and { { -0.7, -2.8 }, { 0.7, -1.8 } } or { { -0.5, -2.6 }, { 0.5, -1.7 } },
         render_layer = "air-object",
         impact_category = "organic",
         radar_range = 0,
@@ -239,27 +273,28 @@ local function fly(name, calm)
         max_pursue_distance = 24,
         absorptions_to_join_attack = {},
         ai_settings = { allow_try_return_to_spawner = false, destroy_when_commands_fail = false, join_attacks = false, do_separation = true },
-        light = { intensity = calm and 0.25 or 0.5, size = calm and 3.5 or 5, color = { 0.7, 1, 0.3 }, minimum_darkness = 0.15 },
+        light = { intensity = calm and 0.3 or 0.8, size = calm and 4.5 or 7.5, color = { 0.7, 1, 0.3 }, minimum_darkness = 0.15 },
         damaged_trigger_effect = { type = "create-entity", entity_name = "gleba-enemy-damaged-explosion",
-            offsets = { { 0, -2.1 } }, offset_deviation = { { -0.3, -0.3 }, { 0.3, 0.3 } } },
+            offsets = { { 0, HD and -2.3 or -2.1 } }, offset_deviation = { { -0.4, -0.4 }, { 0.4, 0.4 } } },
         dying_explosion = "awe-gleba-bloatfly-pop",
         corpse = "awe-gleba-bloatfly-corpse",
         dying_sound = sv(FS.bloatfly.death, 2),
         warcry = sv(FS.bloatfly.aggro, 2),
         working_sound = FS.voice("bloatfly", not calm, 2),
-        run_animation = anim("fly", 1, calm and premul(ACID, 0.45) or ACID),
+        walking_sound = FP.bloatfly.walking_sound, running_sound_animation_positions = FP.bloatfly.positions,
+        run_animation = anim("fly", 1, calm and premul(ACID, 0.45) or ACID, calm),
         -- engine-drawn life that runs even while it hangs still: a breathing
         -- glow round the abdomen, and spores drifting off it
         stateless_visualisation = {
             { count = 1, render_layer = "air-object",
               animation = { filename = G .. "fx/pulse.png", size = 128, frame_count = 8, line_length = 8,
-                  animation_speed = calm and 0.1 or 0.42, scale = calm and 0.42 or 0.48, shift = { 0, -1.95 },
+                  animation_speed = calm and 0.1 or 0.6, scale = calm and 0.5 or 0.8, shift = { 0, HD and -2.25 or -1.95 },
                   frame_sequence = (not calm) and { 1, 4, 2, 6, 3, 8, 5, 7 } or nil,
-                  tint = premul(ACID, calm and 0.22 or 0.48), blend_mode = "additive", draw_as_glow = true } },
-            { period = calm and 26 or 8, probability = 0.85, count = 1, render_layer = "air-object",
+                  tint = premul(ACID, calm and 0.1 or 0.4), blend_mode = "additive", draw_as_glow = true } },
+            { period = calm and 26 or 5, probability = 0.9, count = calm and 1 or 2, render_layer = "air-object",
               animation = { filename = G .. "fx/glob.png", size = 48, frame_count = 4, line_length = 4, animation_speed = 0.25,
-                  scale = 0.16, shift = { 0, -1.9 }, tint = premul(ACID, 0.8), blend_mode = "additive", draw_as_glow = true },
-              offset_x = { -0.3, 0.3 }, offset_y = { -0.1, 0.5 },
+                  scale = 0.22, shift = { 0, HD and -2.2 or -1.9 }, tint = premul(ACID, 0.8), blend_mode = "additive", draw_as_glow = true },
+              offset_x = { -0.45, 0.45 }, offset_y = { -0.15, 0.7 },
               speed_x = { -0.004, 0.004 }, speed_y = { -0.012, -0.004 },
               begin_scale = 1, end_scale = 0.15, fade_in_progress_duration = 0.1, fade_out_progress_duration = 0.6 },
         },
@@ -279,7 +314,7 @@ local function fly(name, calm)
                 action = { type = "direct", action_delivery = { type = "stream", stream = "awe-gleba-bloatfly-stream",
                     source_effects = { { type = "create-explosion", entity_name = "awe-gleba-bloatfly-muzzle" } } } },
             },
-            animation = anim("attack", 0.22, ACID),
+            animation = anim("attack", 0.22, ACID, calm),
         },
     }
 end

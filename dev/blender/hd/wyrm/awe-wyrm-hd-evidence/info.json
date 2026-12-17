@@ -1,0 +1,9 @@
+{
+  "name": "awe-wyrm-hd-evidence",
+  "version": "0.1.0",
+  "title": "AWE HD wyrm evidence (dev only)",
+  "author": "bits-orio",
+  "description": "Dev-only mod for the Magma Wyrm HD round's in-game evidence: poses the HD chain as scripts/crosser.lua draws it (arch, offset shadows, rubble rim), draws the old pre-HD wyrm for comparison, freezes vanilla demolishers beside them. Never released.",
+  "factorio_version": "2.1",
+  "dependencies": ["alien-wildlife-enemies", "space-age"]
+}

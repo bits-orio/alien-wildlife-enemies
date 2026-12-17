@@ -74,6 +74,15 @@
 --   render_layer = "object" (beside a face), open_layer = "higher-object-under"
 --   shadow_layer = "lower-object", plume_layer = "higher-object-above"
 --   min_span, max_span, wiggle = { amp, wave }, bow
+--   arch = { rise, sink, hump, cruise, swim, wave, lip_front?, lip_back? }
+--       (optional) the body swims through the ground in height: segments
+--       come up from `sink` tiles below ground at each end to a `hump`
+--       `rise` tiles in, then settle to `cruise` with a `swim` wave of
+--       length `wave`. The art stays level: colour, glow and plume are drawn
+--       0.707 h higher (the 45 deg camera), the shadow 1.02 h further east
+--       (the vanilla sun). Updated only while watched, with the frame
+--       update. lip_front / lip_back: sprites of the rubble rim drawn over /
+--       under the body at each hole (front over the sinking segments).
 --   on_death(c, surface, position), on_finish(c)
 --   on_mood(c, mood) (optional)
 local hash = require("scripts.lib.hash")
@@ -93,6 +102,7 @@ local ENGAGE = 20         -- player-force entities this close to the body engage
 local HUNT_R = 6.5        -- targets this close ahead of the head: it hunts
 local LAYER_CHECK = 15
 local S_FX = 7104
+local LIP_TTL = 900       -- ticks spec.arch's rubble rims stay after the crossing ends
 
 local KINDS = {}
 local tick_registered = false
@@ -266,26 +276,50 @@ local function hitbox_health(c)
     return math.max(1, HITBOX_HEALTH * c.hp / c.max_hp)
 end
 
+-- Height of the body at path distance s (spec.arch), quantised to 1/32 tile.
+local function arch_h(c, a, s)
+    local d = math.min(s - c.entry_s, c.exit_s - s)
+    local R = a.rise or 3
+    local u = math.max(0, math.min(1, d / R))
+    local h = -(a.sink or 0) + ((a.sink or 0) + (a.hump or 0.6)) * math.sin(u * math.pi / 2)
+    if d > R then
+        local v = math.min(1, (d - R) / R)
+        v = v * v * (3 - 2 * v)
+        h = h + ((a.cruise or 0.25) - (a.hump or 0.6)) * v + (a.swim or 0) * math.sin(2 * math.pi * s / (a.wave or 12)) * v
+    end
+    return math.floor(h * 32 + 0.5) / 32
+end
+local SHOW_UP, SHADOW_EAST = 0.7071, 1.02
+
+local function lift_targets(t, seg, sc)
+    local h = seg.h or 0
+    local up = { entity = seg.hb, offset = { 0, -SHOW_UP * h } }
+    return up, { entity = seg.hb, offset = { SHADOW_EAST * math.max(0, h), 0 } },
+        { entity = seg.hb, offset = { 0, -(t.plume and t.plume.height or 1) * sc - SHOW_UP * h } }
+end
+
 local function seg_visuals(c, i, seg)
     local spec = KINDS[c.kind]
     local t = spec.types[c.types[i]]
     local sc = c.scales[i]
     local hb = seg.hb
     local frame = seg.dir >= 0 and seg.dir or 0
-    seg.shadow = t.shadow and rendering.draw_animation { animation = t.shadow, surface = c.surface, target = hb,
+    if spec.arch then seg.h = arch_h(c, spec.arch, c.s - c.offs[i]) end
+    local up, down, plume_at = lift_targets(t, seg, sc)
+    seg.shadow = t.shadow and rendering.draw_animation { animation = t.shadow, surface = c.surface, target = down,
         animation_speed = 0, animation_frame = math.floor(frame * (t.shadow_dirs or t.dirs or 64) / (t.dirs or 64)), render_layer = spec.shadow_layer or "lower-object", x_scale = sc, y_scale = sc }
     local layer = spec.render_layer or "object"
     seg.layer = layer
-    seg.obj = rendering.draw_animation { animation = anim_of(t, "anim", seg.pose), surface = c.surface, target = hb,
+    seg.obj = rendering.draw_animation { animation = anim_of(t, "anim", seg.pose), surface = c.surface, target = up,
         animation_speed = 0, animation_frame = frame, render_layer = layer, x_scale = sc, y_scale = sc }
     if t.glow then
-        seg.glow = rendering.draw_animation { animation = anim_of(t, "glow", seg.pose), surface = c.surface, target = hb,
+        seg.glow = rendering.draw_animation { animation = anim_of(t, "glow", seg.pose), surface = c.surface, target = up,
             animation_speed = 0, animation_frame = frame, render_layer = layer, x_scale = sc, y_scale = sc,
             tint = pick(spec.glow_tint, c.mood) }
     end
     if t.plume then
         seg.plume = rendering.draw_animation { animation = pick(t.plume, c.mood), surface = c.surface,
-            target = { entity = hb, offset = { 0, -(t.plume.height or 1) * sc } }, render_layer = spec.plume_layer or "higher-object-above",
+            target = plume_at, render_layer = spec.plume_layer or "higher-object-above",
             animation_speed = 1, animation_offset = i * 11 + c.id * 5, x_scale = sc, y_scale = sc }
     end
     if t.light and spec.light then
@@ -327,6 +361,9 @@ local function cleanup(c, keep_ttl)
     destroy(c.head_light); destroy(c.bloom)
     local w = c.warn
     destroy(w.light); destroy(w.glow)
+    for _, o in pairs(c.lips or {}) do
+        if o.valid then o.time_to_live = LIP_TTL end
+    end
     st().active[c.id] = nil
 end
 
@@ -432,6 +469,20 @@ local function emerge_fx(c, x, y, big)
     end
 end
 
+-- spec.arch's rubble rim where the body breaks out or sinks in (open ground
+-- only; beside a face the face sprites hide the hole). Watched crossings only.
+local function lip(c, x, y, s)
+    local a = KINDS[c.kind].arch
+    if not (a and a.lip_front and c.watched and helpers.is_valid_sprite_path(a.lip_front)) then return end
+    if c.near and c.near[math.floor(s / STEP + 0.5) + 1] then return end
+    c.lips = c.lips or {}
+    local pos = { x, y }
+    if a.lip_back then
+        c.lips[#c.lips + 1] = rendering.draw_sprite { sprite = a.lip_back, surface = c.surface, target = pos, render_layer = "lower-object-above-shadow" }
+    end
+    c.lips[#c.lips + 1] = rendering.draw_sprite { sprite = a.lip_front, surface = c.surface, target = pos, render_layer = "higher-object-above" }
+end
+
 local function step_segments(c, tick)
     local spec = KINDS[c.kind]
     local surface = c.surface
@@ -457,6 +508,7 @@ local function step_segments(c, tick)
                     emerge_fx(c, x, y, i == 1)
                     if i == 1 and not c.emerged then
                         c.emerged = true
+                        lip(c, x, y, s)
                         c.head_pos = { x = x, y = y }
                         play(c, "aggro", c.head_pos, 1)
                         c.next_idle = tick + 240
@@ -486,6 +538,17 @@ local function step_segments(c, tick)
                         seg.shadow.animation_frame = math.floor(dir * (t.shadow_dirs or dirs) / dirs)
                     end
                 end
+                if spec.arch then
+                    local h = arch_h(c, spec.arch, s)
+                    if h ~= seg.h then
+                        seg.h = h
+                        local up, down, plume_at = lift_targets(t, seg, c.scales[i])
+                        if seg.obj.valid then seg.obj.target = up end
+                        if seg.glow and seg.glow.valid then seg.glow.target = up end
+                        if seg.shadow and seg.shadow.valid then seg.shadow.target = down end
+                        if seg.plume and seg.plume.valid then seg.plume.target = plume_at end
+                    end
+                end
                 -- beside a face it draws under the face sprites (rising out
                 -- from beneath them); in the open it draws over buildings
                 if (tick + i) % LAYER_CHECK == 0 then
@@ -506,6 +569,7 @@ local function step_segments(c, tick)
             emerge_fx(c, x, y, i == 1)
             if i == 1 and c.emerged and not c.sank then
                 c.sank = true
+                lip(c, x, y, s)
                 play(c, "rumble", { x = x, y = y }, 0.8)
             end
             seg_hide(c, seg)

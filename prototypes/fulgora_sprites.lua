@@ -228,6 +228,8 @@ return {
       files = { "v3-mimic-run-shadow-1.png" }
     }
   },
+  -- skitter_*: round-7 sheets, no longer drawn; the Scrap Skitter uses
+  -- prototypes/hd/scrapskitter.lua (HD round). Kept until the old graphics go.
   skitter_attack = {
     color = {
       width = 64,
@@ -501,6 +503,6 @@ return {
   vram_mb = {
     mimic = 123.3000,
     skitter = 16.5000,
-    wraith = 95.6000
+    wraith = 439.8000   -- HD round: prototypes/hd/wraith.lua (the wraith_* sheets above are no longer used)
   }
 }

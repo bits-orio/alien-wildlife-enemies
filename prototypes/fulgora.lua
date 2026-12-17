@@ -21,7 +21,11 @@
 if not mods["space-age"] then return end
 
 local SP = require("prototypes.fulgora_sprites")
+local MH = require("prototypes.hd.mimic")   -- HD Scrap Mimic sheets and layer builders (dev/blender/hd/mimic)
+local HW = require("prototypes.hd.wraith")  -- HD Arc Wraith animations (dev/blender/hd/wraith)
+local SK = require("prototypes.hd.scrapskitter")  -- HD Scrap Skitter sheets (dev/blender/hd/scrapskitter), full file paths
 local FS = require("prototypes.sounds")
+local FP = require("prototypes.footsteps")   -- walking_sound + run-frame positions
 local G = "__alien-wildlife-enemies__/graphics/fulgora/"
 local DMG = "awe-wildlife"
 local VIOLET = { 0.55, 0.3, 1.0 }
@@ -36,7 +40,7 @@ local cur = 1
 local function sh(e) return { e.shift[1] * cur, e.shift[2] * cur } end
 local function files(e)
     local t = {}
-    for i, f in pairs(e.files) do t[i] = G .. f end
+    for i, f in pairs(e.files) do t[i] = f:sub(1, 2) == "__" and f or G .. f end   -- HD tables carry full paths
     return t
 end
 
@@ -181,19 +185,11 @@ proto[#proto + 1] = explosion("awe-scrap-mimic-burst", { fx("v3-fx-burst.png", 1
 proto[#proto + 1] = explosion("awe-skitter-zap", { fx("v3-fx-zap.png", 96, 8, 8, 0.5, 0.5) }, { intensity = 0.5, size = 3, color = WB })
 proto[#proto + 1] = explosion("awe-skitter-pop", { fx("v3-fx-zap.png", 96, 8, 8, 0.7, 0.35) }, { intensity = 0.7, size = 5, color = VIOLET },
     { shards(3, 0.04) })
--- Wraith death: the rendered implosion plus a shock ring; its scrap crown drops.
+-- Wraith death: the rendered implosion (HD) plus a shock ring; the scrap it
+-- had drunk in drops.
 cur = SIZE.wraith
 do
-    local d = SP.wraith_death
-    local layers = {}
-    for _, k in pairs({ "color", "glow" }) do
-        local e = d and d[k]
-        if e then
-            layers[#layers + 1] = { filename = G .. e.files[1], width = e.width, height = e.height, frame_count = e.frame_count,
-                line_length = e.line_length, shift = sh(e), scale = e.scale * cur, animation_speed = 0.4,
-                draw_as_glow = k == "glow" or nil, blend_mode = k == "glow" and "additive" or nil }
-        end
-    end
+    local layers = HW.death_layers(0.4)
     layers[#layers + 1] = fx("v3-fx-ring.png", 192, 18, 18, 1.0, 0.4)
     proto[#proto + 1] = explosion("awe-arc-wraith-death", { { layers = layers } }, { intensity = 1, size = 18, color = WB }, { shards(5, 0.05) })
 end
@@ -222,7 +218,7 @@ local function mimic_unit(name, calm)
     type = "unit",
     name = name,
     hidden_in_factoriopedia = calm or nil,
-    icon = G .. "v3-mimic-icon.png", icon_size = 64,
+    icon = MH.icon, icon_size = MH.icon_size,
     flags = { "placeable-player", "placeable-enemy", "placeable-off-grid", "not-repairable", "breaths-air" },
     subgroup = "enemies", order = "y-f-a",
     max_health = 900,
@@ -237,20 +233,19 @@ local function mimic_unit(name, calm)
         range = 1.8,
         cooldown = math.floor(70 * k + 0.5),
         cooldown_deviation = 0.1,
-        warmup = calm and 24 or 21,   -- the slam frame (6.5 of 12) at either speed
+        warmup = calm and 23 or 20,   -- the slam frame (6 of 10, HD sheets) at either speed
         ammo_category = "melee",
         ammo_type = { target_type = "entity", action = { type = "direct", action_delivery = { type = "instant", target_effects = {
             { type = "damage", damage = { amount = 45, type = DMG } },
             { type = "create-explosion", entity_name = "awe-mimic-slam" },
         } } } },
         sound = sv(calm and FS.mimic.attack or FS.mimic.attack_mad),
-        animation = calm and rotated(SP.mimic_attack, 0.26, "glow", 0.6, nil, CALM_GLOW)
-            or mad(rotated(SP.mimic_attack, 0.26 / 0.88, "glow"), SP.mimic_attack, 1.25, { 0, -0.9 }),
+        animation = MH.attack(calm, calm and 0.26 or 0.26 / 0.88),   -- mad: hotter glow + arcs over the plates
         range_mode = "bounding-box-to-bounding-box",
     },
     vision_distance = 25,
     movement_speed = calm and 0.085 or 0.092,
-    distance_per_frame = calm and 0.06 or 0.053,
+    distance_per_frame = calm and 0.104 or 0.092,   -- HD run: 8 frames, ~0.42 tiles of stance per half cycle
     rotation_speed = 0.018,
     absorptions_to_join_attack = {},
     distraction_cooldown = 300,
@@ -261,14 +256,8 @@ local function mimic_unit(name, calm)
     warcry = sv(FS.mimic.aggro),
     working_sound = FS.voice("mimic", not calm, 7),   -- round 8: calm idle, mad agitated
     corpse = "awe-scrap-mimic-corpse",
-    walking_sound = { variations = {
-        { filename = "__space-age__/sound/entity/recycler/recycler-mechanic-1.ogg", volume = 0.3 },
-        { filename = "__space-age__/sound/entity/recycler/recycler-mechanic-2.ogg", volume = 0.3 },
-        { filename = "__space-age__/sound/entity/recycler/recycler-mechanic-3.ogg", volume = 0.3 },
-    }, aggregation = { max_count = 2, remove = true } },
-    running_sound_animation_positions = { 3, 9 },
-    run_animation = calm and rotated(SP.mimic_run, 1, "glow", 0.6, nil, CALM_GLOW)
-        or mad(rotated(SP.mimic_run, 1, "glow"), SP.mimic_run, 1.25, { 0, -0.75 }),
+    walking_sound = FP.mimic.walking_sound, running_sound_animation_positions = FP.mimic.positions,   -- the rig's landing frames (1, 5), not the old recycler clanks
+    run_animation = MH.run(calm, 1),
     ai_settings = AI,
     }
 end
@@ -279,26 +268,25 @@ proto[#proto + 1] = {
     name = "awe-scrap-mimic-corpse",
     flags = { "placeable-neutral", "placeable-off-grid", "not-on-map" },
     hidden_in_factoriopedia = true,
-    icon = G .. "v3-mimic-icon.png", icon_size = 64,
+    icon = MH.icon, icon_size = MH.icon_size,
     selection_box = { { -1, -1 }, { 1, 1 } },
     selectable_in_game = false,
     subgroup = "corpses", order = "y-f-a",
     time_before_removed = 60 * 60 * 2,
     final_render_layer = "corpse",
     dying_speed = 1,
-    animation = rotated(SP.mimic_death, 0.3, "glow", 0.8),
+    animation = MH.death(0.3),
 }
 
 -- The dormant mimic: four heap rotations, each an enemy turret.
 local heap_pictures = {}
-for i = 1, #SP.mimic_dormant.color.variants do
-    local fold = SP.mimic_fold
-    local n = fold.color.frame_count
-    local prepared = variant_anim(fold, i, { frame_sequence = { n }, animation_speed = 1 }, true, 1)
+for i = 1, MH.variant_count do
+    local n = MH.frames("fold")
+    local prepared = MH.fold(i, { frame_sequence = { n }, animation_speed = 1 }, true)
     proto[#proto + 1] = {
         type = "turret",
         name = "awe-scrap-mimic-dormant-" .. i,
-        icon = G .. "v3-mimic-icon.png", icon_size = 64,
+        icon = MH.icon, icon_size = MH.icon_size,
         flags = { "placeable-enemy", "placeable-off-grid", "not-repairable", "not-on-map" },
         hidden_in_factoriopedia = true,
         subgroup = "enemies", order = "y-f-a-" .. i,
@@ -311,16 +299,16 @@ for i = 1, #SP.mimic_dormant.color.variants do
         call_for_help_radius = 0,
         prepare_range = 6,
         rotation_speed = 1,
-        folded_animation = variant_anim(SP.mimic_dormant, i, { animation_speed = 1 }, true, 0.6),
+        folded_animation = MH.dormant(i, { animation_speed = 1 }),   -- a still scrap pile: nothing glows
         folded_speed = 0.06,
         folded_speed_secondary = 0.05,
         random_animation_offset = true,
-        preparing_animation = variant_anim(fold, i, { animation_speed = 1 }, true, 1),
+        preparing_animation = MH.fold(i, { animation_speed = 1 }, true),
         preparing_speed = n / 50,
         preparing_sound = sv(FS.mimic.tell),   -- round 8: the boss tell as the heap unfolds
         prepared_animation = prepared,
         attacking_animation = prepared,
-        folding_animation = variant_anim(fold, i, { frame_sequence = seq(n, 1), animation_speed = 1 }, true, 1),
+        folding_animation = MH.fold(i, { frame_sequence = seq(n, 1), animation_speed = 1 }, true),
         folding_speed = n / 50,
         working_sound = { sound = FS.mimic.idle, probability = 1 / (7 * 60), max_sounds_per_prototype = 2 },
         attack_parameters = {
@@ -337,18 +325,14 @@ for i = 1, #SP.mimic_dormant.color.variants do
         graphics_set = {},
     }
     -- the same heap, still, for the decoys
-    local c, s = SP.mimic_dormant.color, SP.mimic_dormant.shadow
-    heap_pictures[i] = { layers = {
-        { filename = G .. c.variants[i], width = c.width, height = c.height, shift = sh(c), scale = c.scale * cur },
-        { filename = G .. s.variants[i], width = s.width, height = s.height, shift = sh(s), scale = s.scale * cur, draw_as_shadow = true },
-    } }
+    heap_pictures[i] = MH.heap_picture(i)
     -- the fold back into a heap (played when an awake mimic settles)
-    proto[#proto + 1] = explosion("awe-scrap-mimic-refold-" .. i, { variant_anim(fold, i, { frame_sequence = seq(n, 1), animation_speed = 0.4 }, true, 1) })
+    proto[#proto + 1] = explosion("awe-scrap-mimic-refold-" .. i, { MH.fold(i, { frame_sequence = seq(n, 1), animation_speed = 0.4 }, true) })
 end
 proto[#proto + 1] = {
     type = "simple-entity",
     name = "awe-scrap-heap",
-    icon = G .. "v3-mimic-icon.png", icon_size = 64,
+    icon = MH.icon, icon_size = MH.icon_size,
     flags = { "placeable-neutral", "placeable-off-grid", "not-deconstructable" },
     subgroup = "grass", order = "y-f-h",
     hidden_in_factoriopedia = true,
@@ -367,20 +351,24 @@ proto[#proto + 1] = {
 }
 
 -- ── Scrap Skitter ──────────────────────────────────────────────────────────
-cur = SIZE.skitter
+-- HD sheets (prototypes/hd/scrapskitter.lua) carry the size in the render:
+-- 1.7 tiles per model unit, up from SIZE.skitter 1.35 (the user: about a small
+-- biter, "a bit smaller"), so they are drawn at cur = 1.
+local SKS = 1.7
+cur = 1
 local function skitter(name, calm)
     return {
         type = "unit",
         name = name,
-        icon = G .. "v3-skitter-icon.png", icon_size = 64,
+        icon = SK.icon, icon_size = 64,
         flags = { "placeable-player", "placeable-enemy", "placeable-off-grid", "not-repairable", "breaths-air" },
         hidden_in_factoriopedia = calm or nil,
         subgroup = "enemies", order = calm and "y-f-b-c" or "y-f-b",
         max_health = 70,
         healing_per_tick = 0.01,
         resistances = { { type = "electric", percent = 30 } },
-        collision_box = { { -0.2, -0.2 }, { 0.2, 0.2 } },
-        selection_box = { { -0.5, -0.6 }, { 0.5, 0.4 } },
+        collision_box = { { -0.25, -0.25 }, { 0.25, 0.25 } },
+        selection_box = { { -0.65, -0.75 }, { 0.65, 0.5 } },
         impact_category = "metal",
         attack_parameters = {
             type = "projectile",
@@ -394,13 +382,13 @@ local function skitter(name, calm)
                 { type = "create-explosion", entity_name = "awe-skitter-zap" },
             } } } },
             sound = sv(calm and FS.scrapskitter.attack or FS.scrapskitter.attack_mad),
-            animation = calm and rotated(SP.skitter_attack, 0.4, "glow")
-                or mad(rotated(SP.skitter_attack, 0.4 / 0.88, "glow"), SP.skitter_attack, 0.55, { 0, -0.15 }),
+            animation = calm and rotated(SK.attack, 0.4, "glowcalm", 0.3)
+                or mad(rotated(SK.attack, 0.4 / 0.88, "glow"), SK.attack, 0.55 * SKS, { 0, -0.15 * SKS }),
             range_mode = "bounding-box-to-bounding-box",
         },
         vision_distance = 30,
         movement_speed = calm and 0.1 or 0.238,   -- calm as before; mad: 8 % over the previous hunting 0.22
-        distance_per_frame = calm and 0.05 or 0.044,
+        distance_per_frame = calm and 0.058 or 0.051,   -- the bigger stride of the HD gait (no foot sliding)
         absorptions_to_join_attack = {},
         distraction_cooldown = 300,
         min_pursue_time = 10 * 60,
@@ -410,8 +398,9 @@ local function skitter(name, calm)
         warcry = sv(FS.scrapskitter.aggro),
         working_sound = FS.voice("scrapskitter", not calm, 6),
         corpse = "awe-scrap-skitter-corpse",
-        run_animation = calm and rotated(SP.skitter_run, 1, "glowcalm", 0.3)
-            or mad(rotated(SP.skitter_run, 1, "glow", 1.0), SP.skitter_run, 0.55, { 0, -0.15 }),
+        walking_sound = FP.scrapskitter.walking_sound, running_sound_animation_positions = FP.scrapskitter.positions,
+        run_animation = calm and rotated(SK.run, 1, "glowcalm", 0.3)
+            or mad(rotated(SK.run, 1, "glow", 1.0), SK.run, 0.55 * SKS, { 0, -0.15 * SKS }),
         ai_settings = AI,
     }
 end
@@ -422,13 +411,13 @@ proto[#proto + 1] = {
     name = "awe-scrap-skitter-corpse",
     flags = { "placeable-neutral", "placeable-off-grid", "not-on-map" },
     hidden_in_factoriopedia = true,
-    icon = G .. "v3-skitter-icon.png", icon_size = 64,
-    selection_box = { { -0.4, -0.4 }, { 0.4, 0.4 } },
+    icon = SK.icon, icon_size = 64,
+    selection_box = { { -0.5, -0.5 }, { 0.5, 0.5 } },
     selectable_in_game = false,
     subgroup = "corpses", order = "y-f-b",
     time_before_removed = 60 * 60,
     final_render_layer = "corpse",
-    animation = rotated(SP.skitter_corpse, 1),
+    animation = rotated(SK.corpse, 1),
 }
 
 -- ── Arc Wraith ─────────────────────────────────────────────────────────────
@@ -514,7 +503,7 @@ local function wraith(name, calm)
     return {
         type = "unit",
         name = name,
-        icon = G .. "v3-wraith-icon.png", icon_size = 64,
+        icon = HW.icon, icon_size = 64,
         flags = { "placeable-player", "placeable-enemy", "placeable-off-grid", "not-repairable" },
         hidden_in_factoriopedia = calm or nil,
         subgroup = "enemies", order = calm and "y-f-c-c" or "y-f-c",
@@ -528,9 +517,9 @@ local function wraith(name, calm)
             { type = "acid", percent = 50 },
         },
         collision_box = { { -0.35, -0.35 }, { 0.35, 0.35 } },
-        selection_box = { { -1.0, -3.2 }, { 1.0, -0.6 } },
-        hit_visualization_box = { { -0.6, -2.7 }, { 0.6, -1.5 } },
-        sticker_box = { { -0.6, -2.7 }, { 0.6, -1.5 } },
+        selection_box = { { -0.95, -2.85 }, { 0.95, -0.9 } },        -- the HD bell (unstretched camera)
+        hit_visualization_box = { { -0.6, -2.5 }, { 0.6, -1.4 } },
+        sticker_box = { { -0.6, -2.5 }, { 0.6, -1.4 } },
         render_layer = "air-object",
         impact_category = "organic",
         attack_parameters = {
@@ -547,8 +536,7 @@ local function wraith(name, calm)
                 { type = "nested-result", action = { type = "direct", action_delivery = { type = "beam", beam = "awe-wraith-beam-start",
                     max_length = 9, duration = 40, add_to_shooter = false, destroy_with_source_or_target = false, source_offset = { 0, -2.15 } } } },
             } } } },
-            animation = calm and rotated(SP.wraith_attack, 0.25, "glow")
-                or mad(rotated(SP.wraith_attack, 0.25 / 0.88, "glow"), SP.wraith_attack, 1.0, { 0, -1.6 }),
+            animation = HW.attack_animation(calm),   -- HD; mad: x 1/0.88 speed, its crackle is baked into the glow
         },
         vision_distance = 30,
         movement_speed = calm and 0.05 or 0.097,   -- calm as before; mad: 8 % over the previous hunting 0.09
@@ -563,8 +551,7 @@ local function wraith(name, calm)
         -- mad: its own agitated loop once there is one, else the tesla hum
         working_sound = (calm or FS.loops.wraith) and FS.voice("wraith", not calm, 6) or
             { sound = { filename = "__space-age__/sound/entity/tesla-turret/tesla-turret-base.ogg", volume = 0.3 }, max_sounds_per_prototype = 2 },
-        run_animation = calm and rotated(SP.wraith_run, 0.5, "glowcalm", 0.55, VIOLET)
-            or mad(rotated(SP.wraith_run, 0.5 / 0.88, "glow", 1.0), SP.wraith_run, 1.0, { 0, -1.6 }),
+        run_animation = HW.run_animation(calm),   -- HD (prototypes/hd/wraith.lua)
         ai_settings = AI,
     }
 end
