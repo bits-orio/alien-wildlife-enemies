@@ -3,19 +3,24 @@
 
 The family card is big DejaVu Sans Bold lettering in three colours (see
 multi-team-support/thumbnail.png). AWE spells out its three words, one per
-line, each in its own colour, so no subtitle is needed. The ground is
-dark, lit by soft glows of the same three colours and a few faint diagonal
-sheen bands, the shiny, angle-shifting look of the creatures; the frame is a
-glowing band that runs through the colours. Each word has a thin dark
-outline and a soft black halo.
+line, each in its own colour, so no subtitle is needed. Like MTS
+Dimension Warp's card, AWE puts the letters over the mod's own art instead of
+flat charcoal: one creature per planet in a 2x2 grid (Vulcanus wyrm, Gleba
+stalker, Fulgora mimic, Aquilo hulk), darkened so the letters lead. Each
+letter gets a thin dark outline and a soft black halo so it reads on bright
+and dark ground alike, and the frame is a glowing band that runs through the
+letter colours, for the shiny, angle-shifting look of the creatures.
 
-Run from the repo root:  python3 tools/gen_thumbnail.py
+The art is tools/thumbnail-art.png (512x512, kept in the repo). To rebuild it
+from the in-game stills, run with --art <folder holding the stills>.
+
+Run from the repo root:  python3 tools/gen_thumbnail.py [--art DIR]
 """
 
-import math
+import sys
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 SIZE = 512
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -27,35 +32,22 @@ WORD_WIDTH = 410  # the longest word fills this; the others share its size
 LINE_GAP = 14
 OUTLINE = (12, 12, 18)
 
-GROUND = (20, 20, 26)
-# Glows: (colour index, centre x, centre y, radius, strength 0-255)
-GLOWS = ((0, 60, 40, 300, 170), (1, 500, 220, 240, 120), (2, 80, 500, 300, 170))
+# One crop per planet from the in-game stills: (file, left, top, right, bottom).
+CROPS = (
+    ("w3_hunt_s.webp", 300, 0, 820, 520),    # Vulcanus: the Magma Wyrm hunting
+    ("s_stalker.webp", 440, 40, 840, 440),   # Gleba: the Mire Stalker
+    ("fulg_mimic_s.webp", 50, 50, 350, 350),  # Fulgora: the Scrap Mimic
+    ("s_aq_mad.webp", 140, 170, 482, 512),   # Aquilo: the Glacier Hulk
+)
 
 
-def ground():
-    """Dark ground, three soft colour glows, faint diagonal sheen bands."""
-    card = Image.new("RGB", (SIZE, SIZE), GROUND)
-    for i, cx, cy, r, k in GLOWS:
-        mask = Image.new("L", card.size, 0)
-        ImageDraw.Draw(mask).ellipse([cx - r // 2, cy - r // 2, cx + r // 2, cy + r // 2], fill=k)
-        mask = mask.filter(ImageFilter.GaussianBlur(r // 3))
-        light = Image.new("RGB", card.size, LETTERS[i][1])
-        card = Image.composite(ImageChops.screen(card, light), card, mask)
-    # thin-film sheen: soft bands across the diagonal, cycling the colours
-    band = Image.new("RGB", card.size)
-    alpha = Image.new("L", card.size, 0)
-    bp, ap = band.load(), alpha.load()
-    cols = [c for _, c in LETTERS]
-    for y in range(SIZE):
-        for x in range(SIZE):
-            u = (x - y) / SIZE  # -1..1 across the diagonal
-            t = (u * 2.2) % 3
-            i = int(t); f = t - i
-            a, b = cols[i % 3], cols[(i + 1) % 3]
-            bp[x, y] = tuple(round(a[k] + (b[k] - a[k]) * f) for k in range(3))
-            ap[x, y] = round(70 * max(0.0, math.sin(u * math.pi * 2.5)) ** 10)
-    card = Image.composite(ImageChops.screen(card, band), card, alpha.filter(ImageFilter.GaussianBlur(3)))
-    return card
+def build_art(folder):
+    art = Image.new("RGB", (SIZE, SIZE))
+    half = SIZE // 2
+    for i, (name, *box) in enumerate(CROPS):
+        tile = Image.open(Path(folder) / name).convert("RGB").crop(box).resize((half, half), Image.LANCZOS)
+        art.paste(tile, ((i % 2) * half, (i // 2) * half))
+    return art
 
 
 def letter(ch, colour, font):
@@ -108,7 +100,17 @@ def frame(card):
 
 def main():
     root = Path(__file__).resolve().parent.parent
-    card = ground()
+    art_path = root / "tools/thumbnail-art.png"
+    if "--art" in sys.argv:
+        build_art(sys.argv[sys.argv.index("--art") + 1]).save(art_path, optimize=True)
+    art = Image.open(art_path).convert("RGB")
+
+    # Darken the art so the mark leads, a little more toward the middle band.
+    card = ImageEnhance.Brightness(art).enhance(0.62)
+    card = ImageEnhance.Color(card).enhance(1.15)
+    vignette = Image.new("L", card.size, 0)
+    ImageDraw.Draw(vignette).rectangle([0, 120, SIZE, SIZE - 120], fill=90)
+    card.paste((0, 0, 0), (0, 0), vignette.filter(ImageFilter.GaussianBlur(40)))
 
     words = word_lines()
     total = sum(w.height for w in words) + LINE_GAP * (len(words) - 1)
