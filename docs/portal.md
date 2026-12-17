@@ -5,6 +5,8 @@
 
 AWE gives Vulcanus, Gleba, Fulgora and Aquilo wildlife of their own: a swarm that comes in waves, a flyer that crosses your walls, and a boss. Every creature has a shiny, angle-shifting look and a calm and a mad state you can see and hear. Vanilla enemies stay as they are.
 
+Watch every creature in a short in-game clip with sound: [the clips on GitHub](https://github.com/bits-orio/alien-wildlife-enemies#the-creatures).
+
 ## Status
 First release. Requires Space Age. Multiplayer tested. All art and voices were made for this mod.
 
@@ -42,4 +44,4 @@ First release. Requires Space Age. Multiplayer tested. All art and voices were m
 - [Discord](https://discord.gg/tWz4FT74pH)
 
 ## Development
-Developed with AI coding assistants alongside human review and in-game testing. Licensed GPL-3.0. Creature art rendered in Blender and voices generated with Stable Audio, both made for this mod.
+Developed with AI coding assistants alongside human review and in-game testing. Licensed GPL-3.0. Creature art rendered in Blender and sounds generated with MOSS-SoundEffect, both made for this mod.

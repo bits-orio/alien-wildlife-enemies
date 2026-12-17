@@ -25,7 +25,14 @@ Join the Discord: https://discord.gg/tWz4FT74pH
 
 Every creature has a calm and a mad state. Mad ones glow hotter, attack and
 move a little faster and carry an agitated voice; bosses sound a warning
-before they break out.
+before they break out. Each one has its own voice, made from real animal
+calls slowed down to its size, and footsteps or wingbeats timed to its
+animation.
+
+Every picture below opens a short clip filmed in the game, with the game's
+own sound: the creature calm, turning mad, attacking a base and dying.
+Each clip is under 30 seconds and under 10 MB, small enough to post on
+Discord.
 
 ### Vulcanus
 
@@ -33,7 +40,11 @@ The Magma Wyrm swims through the ground, breaks out after a
 warning and burns lava red while it hunts. Cinder Mites come in waves and
 Emberwings spit magma over your walls.
 
-![The Magma Wyrm hunting, its back split by a molten fissure](docs/images/vulcanus.webp)
+<p>
+<a href="docs/clips/cindermite.mp4"><img src="docs/images/clip-cindermite.webp" width="32%" alt="Cinder Mite: watch the clip"></a>
+<a href="docs/clips/emberwing.mp4"><img src="docs/images/clip-emberwing.webp" width="32%" alt="Emberwing: watch the clip"></a>
+<a href="docs/clips/wyrm.mp4"><img src="docs/images/clip-wyrm.webp" width="32%" alt="Magma Wyrm: watch the clip"></a>
+</p>
 
 ### Gleba
 
@@ -41,16 +52,23 @@ The five-legged Mire Stalker tramples what stands in its way; its
 crown flickers hotter and puffs spores when it is mad. Mire Skitterers swarm,
 Bloat Flies spit acid.
 
-![The Mire Stalker in a Gleba base](docs/images/gleba.webp)
+<p>
+<a href="docs/clips/skitterer.mp4"><img src="docs/images/clip-skitterer.webp" width="32%" alt="Mire Skitterer: watch the clip"></a>
+<a href="docs/clips/bloatfly.mp4"><img src="docs/images/clip-bloatfly.webp" width="32%" alt="Bloat Fly: watch the clip"></a>
+<a href="docs/clips/stalker.mp4"><img src="docs/images/clip-stalker.webp" width="32%" alt="Mire Stalker: watch the clip"></a>
+</p>
 
 ### Fulgora
 
 The Scrap Mimic lies folded among the scrap heaps until
 something comes close. Arc Wraiths drain your power and arc through your
-poles; Scrap Skitters pour out of dying mimics. Calm on the left, mad on the
-right:
+poles; Scrap Skitters pour out of dying mimics.
 
-![Fulgora creatures calm and mad side by side](docs/images/fulgora.webp)
+<p>
+<a href="docs/clips/scrapskitter.mp4"><img src="docs/images/clip-scrapskitter.webp" width="32%" alt="Scrap Skitter: watch the clip"></a>
+<a href="docs/clips/wraith.mp4"><img src="docs/images/clip-wraith.webp" width="32%" alt="Arc Wraith: watch the clip"></a>
+<a href="docs/clips/mimic.mp4"><img src="docs/images/clip-mimic.webp" width="32%" alt="Scrap Mimic: watch the clip"></a>
+</p>
 
 ### Aquilo
 
@@ -59,7 +77,11 @@ seconds. Shard Harriers glide in over walls and Rime Crawlers bite with a
 slowing chill. Calm creatures stay cool cyan; hunting ones turn violet and
 magenta.
 
-![The Glacier Hulk with Shard Harriers and a Rime Crawler](docs/images/aquilo.webp)
+<p>
+<a href="docs/clips/rimecrawler.mp4"><img src="docs/images/clip-rimecrawler.webp" width="32%" alt="Rime Crawler: watch the clip"></a>
+<a href="docs/clips/shardharrier.mp4"><img src="docs/images/clip-shardharrier.webp" width="32%" alt="Shard Harrier: watch the clip"></a>
+<a href="docs/clips/glacierhulk.mp4"><img src="docs/images/clip-glacierhulk.webp" width="32%" alt="Glacier Hulk: watch the clip"></a>
+</p>
 
 ### Colour that changes with the angle
 
@@ -70,7 +92,7 @@ on Fulgora, pearl and opal on Aquilo.
 
 ![A Cinder Mite in all 16 directions](docs/images/colour-shift.webp)
 
-![The Mire Stalker's shell in 16 directions](docs/images/colour-shift-stalker.webp)
+![A Mire Skitterer in all 16 directions](docs/images/colour-shift-skitterer.webp)
 
 
 ## Hosting AWE (for other mods)
