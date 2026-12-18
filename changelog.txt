@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.1.1
+Date: 2026-12-17
+  Changes:
+    - The credits now name the author and licence of the simplex noise code: lua-simplexnoise by Christopher E. Moore, MIT License.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.0
 Date: 2026-12-17
   Features:

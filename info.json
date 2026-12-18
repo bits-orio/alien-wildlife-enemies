@@ -1,6 +1,6 @@
 {
   "name": "alien-wildlife-enemies",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "title": "Alien Wildlife Enemies (AWE)",
   "author": "bits-orio",
   "description": "Adds twelve alien wildlife enemies to Space Age: a wave creature, a flyer and a boss on each of Vulcanus, Gleba, Fulgora and Aquilo, with their own art, glow and voices. They raid the bases you build there, harder as evolution and pollution rise. Vanilla enemies stay as they are.",
