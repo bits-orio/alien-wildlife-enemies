@@ -137,3 +137,14 @@ part): `dev/run-tests.sh` (seam check, then the open-world test mod
 `dev/mods/awe-test`), `dev/run-mp.sh` (join test with `dev/mods/awe-mp-world`),
 `dev/run-gui.sh`. `HARNESS_ARG=idle HARNESS_TICKS=4000 dev/run-tests.sh`
 profiles AWE with nothing out.
+
+## Credits
+
+AWE is built on other people's work. Thank you to all of them.
+
+- The creature voices, footsteps and wingbeats were generated for this mod with [MOSS-SoundEffect v2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) by OpenMOSS and MOSS AI, Apache License 2.0.
+- The simplex noise is ported from [RedMew](https://github.com/Refactorio/RedMew), which took it from [lua-simplexnoise](https://github.com/thenumbernine/lua-simplexnoise) by Christopher E. Moore (thenumbernine), MIT License.
+- The creatures started as the cave creatures of [Diggy](https://mods.factorio.com/mod/diggy), by the same author, and a few helper scripts are copied from it.
+- Some icons, effects and fallback sounds are Factorio's and Space Age's own, loaded from the game; they belong to Wube Software.
+
+All notices are in [CREDITS.md](CREDITS.md).

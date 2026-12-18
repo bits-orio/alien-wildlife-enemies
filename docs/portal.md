@@ -45,3 +45,13 @@ First release. Requires Space Age. Multiplayer tested. All art and voices were m
 
 ## Development
 Developed with AI coding assistants alongside human review and in-game testing. Licensed GPL-3.0. Creature art rendered in Blender and sounds generated with MOSS-SoundEffect, both made for this mod.
+
+## Credits
+AWE is built on other people's work. Thank you to all of them.
+
+- The creature voices, footsteps and wingbeats were generated for this mod with [MOSS-SoundEffect v2.0](https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0) by OpenMOSS and MOSS AI, Apache License 2.0.
+- The simplex noise is ported from [RedMew](https://github.com/Refactorio/RedMew), which took it from [lua-simplexnoise](https://github.com/thenumbernine/lua-simplexnoise) by Christopher E. Moore (thenumbernine), MIT License.
+- The creatures started as the cave creatures of [Diggy](https://mods.factorio.com/mod/diggy), by the same author, and a few helper scripts are copied from it.
+- Some icons, effects and fallback sounds are Factorio's and Space Age's own, loaded from the game; they belong to Wube Software.
+
+All notices are in [CREDITS.md](https://github.com/bits-orio/alien-wildlife-enemies/blob/main/CREDITS.md).

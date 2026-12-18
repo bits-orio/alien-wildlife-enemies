@@ -10,6 +10,10 @@ Every creature sprite, glow, shadow and effect sheet in `graphics/` was
 rendered in Blender for this mod (Blender 5.3, Cycles); the modelling and
 render scripts are in `dev/blender/`.
 
+Some icons and effects (item icons, the demolisher fissure, scrap and acid
+splash) are Factorio's and Space Age's own, loaded from the game and not
+redistributed here; they belong to Wube Software.
+
 ## Sound
 
 The creature voices, footsteps and wingbeats in `sound/` were generated for this mod on the author's
