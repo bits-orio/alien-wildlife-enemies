@@ -33,6 +33,7 @@ redistributed here.
 
 - `scripts/lib/simplex.lua`: 2D simplex noise ported from RedMew's
   `map_gen/shared/simplex_noise.lua` (GPL-3.0), itself from
-  github.com/thenumbernine/lua-simplexnoise.
+  [lua-simplexnoise](https://github.com/thenumbernine/lua-simplexnoise),
+  Copyright (c) 2019 Christopher E. Moore (thenumbernine), MIT License.
 - `scripts/lib/hash.lua`, `scripts/lib/bus.lua`, `scripts/lib/eyes.lua`:
   copied from Diggy (same author, GPL-3.0).
