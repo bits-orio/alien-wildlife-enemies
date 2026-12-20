@@ -32,7 +32,7 @@ local function spots(surface, pos, n, seed)
         local a = L.roll(seed, tries, 1) * 2 * math.pi
         local d = 2 + L.roll(seed, tries, 2) * 6
         local p = { x = pos.x + math.cos(a) * d, y = pos.y + math.sin(a) * d }
-        if is_open(p.x, p.y) then out[#out + 1] = p end
+        if is_open(p.x, p.y) and not L.host.sealed(surface, p.x, p.y, "land") then out[#out + 1] = p end
     end
     return out
 end
@@ -46,7 +46,8 @@ function R.start(surface, pos, count, opts)
     local id = L.new_id()
     local seed = (surface.map_gen_settings.seed + id * 15485863) % 2147483647
     -- the host says where flyers can drop in (open ground under a cave ceiling or the sky)
-    local centre = L.host.emerge_point(surface, pos, "ceiling", 0, 6) or pos
+    local centre = L.host.emerge_point(surface, pos, "ceiling", 0, 6)
+    if not centre then return nil end -- nowhere to come down: never on top of the target
     local list = spots(surface, centre, math.min(count, R.MAX), seed)
     if #list == 0 then return nil end
     local tick = game.tick + (opts.delay or 0)

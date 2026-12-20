@@ -203,9 +203,11 @@ end
 -- ── summons ────────────────────────────────────────────────────────────────
 -- Where skitters and mimics come out: the host's emerge point (a rock face
 -- with a cave host, open ground out of sight elsewhere).
+-- nil when the host has no place for them: never on top of the target.
 local function emerge_spot(surface, pos, min_r, max_r)
-    local at = host.emerge_point(surface, pos, "wall", min_r, max_r) or pos
-    return surface.find_non_colliding_position(L.SKITTER, at, 6, 0.5) or pos
+    local at = host.emerge_point(surface, pos, "wall", min_r, max_r)
+    if not at then return nil end
+    return surface.find_non_colliding_position(L.SKITTER, at, 6, 0.5) or at
 end
 
 function fulgora.summon(surface, position, intensity)
@@ -214,6 +216,7 @@ function fulgora.summon(surface, position, intensity)
     intensity = math.max(1, math.min(3, intensity or 1))
     local target = L.nearest_target(surface, position, 24)
     local spot = emerge_spot(surface, position, 8, 20)
+    if not spot then return false end
     local n = 4 + math.floor(hash.roll(L.seed_of(surface), math.floor(position.x), math.floor(position.y), S_SPOT + game.tick % 113) * 5)
     spawn_skitters(surface, spot, intensity == 1 and n or 3, target)
     if intensity >= 2 then
@@ -266,6 +269,7 @@ local function fauna_wave(surface, pos, size)
     if not is_fulgora(surface, pos.x, pos.y) then return 0 end
     local target = L.nearest_target(surface, pos, 24)
     local spot = emerge_spot(surface, pos, 8, 20)
+    if not spot then return 0 end
     size = math.max(1, math.min(20, size))
     spawn_skitters(surface, spot, size, target)
     return size
@@ -275,6 +279,7 @@ local function fauna_flyer(surface, pos, size)
     local room = wraith.CAP - wraith.count(surface, pos)
     local n = math.max(0, math.min(size, room, 4))
     local spot = emerge_spot(surface, pos, 8, 20)
+    if not spot then return 0 end
     local made = 0
     for _ = 1, n do
         local u = wraith.spawn(surface, spot, true, true)
@@ -296,6 +301,7 @@ local function fauna_boss(surface, pos, tier)
         return true
     end
     local spot = emerge_spot(surface, pos, 8, 20)
+    if not spot then return false end
     local p = surface.find_non_colliding_position(L.MIMIC, spot, 8, 0.5)
     return p ~= nil and emerge(surface, p, 1 + game.tick % 4, target)
 end

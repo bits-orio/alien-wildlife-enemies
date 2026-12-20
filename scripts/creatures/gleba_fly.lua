@@ -58,7 +58,7 @@ function fly.start(surface, target, size, opts)
         local a = hash.roll(seed, tries, 1, S_FLY) * 2 * math.pi
         local r = math.sqrt(hash.roll(seed, tries, 2, S_FLY)) * DROP_R
         local p = { x = drop.x + math.cos(a) * r, y = drop.y + math.sin(a) * r }
-        if is_open(p.x, p.y) then
+        if is_open(p.x, p.y) and not host.sealed(surface, p.x, p.y, "land") then
             local u = surface.create_entity { name = fly.CALM, position = p, force = "enemy" }
             if u then
                 surface.create_entity { name = "awe-gleba-bloatfly-drop", position = p }

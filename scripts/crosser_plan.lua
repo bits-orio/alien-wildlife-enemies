@@ -74,6 +74,10 @@ local function heading_candidate(ctx, k, a, step)
     local f, vf = side(ctx, k, 1, dx, dy)
     if not (b and f) or b + f < ctx.min_span then return nil end
     if not vb and open_between(ctx.is_open, ctx.o, -dx, -dy, b, b + ctx.body_len + 2) then return nil end
+    -- A host can seal the floor at the foot of a face: nothing rises out of
+    -- it or sinks into it there (host.sealed "rise")
+    if not vb and ctx.sealed(ctx.o.x - dx * (b - STEP), ctx.o.y - dy * (b - STEP)) then return nil end
+    if not vf and ctx.sealed(ctx.o.x + dx * (f - STEP), ctx.o.y + dy * (f - STEP)) then return nil end
     local score = math.min(b + f, 32) - 0.15 * math.abs(b - f) + 3 * hash.roll(ctx.seed, k, 0, S_PICK)
     if ctx.orientation then score = score - 0.6 * math.abs(step) end
     return { score = score, a = a, dx = dx, dy = dy, b = b, f = f, vb = vb, vf = vf }
@@ -168,6 +172,7 @@ function plan.plan(surface, position, opts, body_len, spec)
         seed = (surface.map_gen_settings.seed + (opts.salt or game.tick)) % 2147483647,
         min_span = spec.min_span or 8, max_span = spec.max_span or 44,
         virtual_ok = #host.blocking_names() == 0,
+        sealed = function(x, y) return host.sealed(surface, x, y, "rise") end,
     }
     local best = best_heading(ctx, opts)
     if not best then return nil end

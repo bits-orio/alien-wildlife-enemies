@@ -39,6 +39,7 @@ end
 
 function W.on_storm(surface, pos, chance)
     if not L.ENABLED or not host.is_region(surface, pos.x, pos.y, "fulgora") then return false end
+    if host.sealed(surface, pos.x, pos.y, "rise") then return false end -- lightning on sealed floor births nothing
     local r = hash.roll(L.seed_of(surface), math.floor(pos.x), math.floor(pos.y), S_STORM + game.tick % 1009)
     if r >= (chance or storage.fulgora_storm_chance or 0.25) then return false end
     if W.count(surface, pos) >= WRAITH_CAP then return false end

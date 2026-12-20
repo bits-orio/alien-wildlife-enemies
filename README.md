@@ -114,9 +114,14 @@ damage like any other.
 **Runtime, the host answers** (remote interface `awe-host`, every function
 optional, surface indices not surfaces): `region(si, x, y)`,
 `too_shallow(si, x, y)`, `emerge_point(si, {x, y}, how, min_r, max_r)` with
-`how` = `"wall"` or `"ceiling"`, `find_pool(si, x, y, r)`. Without them AWE
-answers for open country (the surface's planet; creatures come out at the
-foot of cliffs and rocks or out of sight, flyers from the sky).
+`how` = `"wall"` or `"ceiling"`, `find_pool(si, x, y, r)`, and
+`sealed(si, x, y, what)`: floor the host has sealed, `what` = `"land"` (flyers
+don't come down on it) or `"rise"` (nothing breaks out of the land there:
+crossings like the Magma Wyrm and the Gleba walker, storm-born Arc Wraiths).
+Without them AWE answers for open country (the surface's planet; creatures
+come out at the foot of cliffs and rocks or out of sight, flyers from the
+sky, nothing sealed). When the host has no place for a creature, it does not
+come: it is never placed on top of its target.
 
 **Runtime, AWE answers** (remote interface `awe`):
 `wave(region, si, x, y, size)`, `flyer(region, si, x, y, size)`,

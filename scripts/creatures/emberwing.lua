@@ -36,7 +36,8 @@ local function drop_spots(surface, p, r)
     local is_open = host.open_memo(surface)
     for dx = -r, r do
         for dy = -r, r do
-            if dx * dx + dy * dy <= r * r and is_open(p.x + dx, p.y + dy) then
+            if dx * dx + dy * dy <= r * r and is_open(p.x + dx, p.y + dy)
+                and not host.sealed(surface, p.x + dx, p.y + dy, "land") then
                 out[#out + 1] = { x = math.floor(p.x + dx) + 0.5, y = math.floor(p.y + dy) + 0.5 }
             end
         end

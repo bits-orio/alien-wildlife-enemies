@@ -8,6 +8,9 @@
 --       emerge_point(surface_index, {x, y}, how, min_r, max_r) -> {x, y}|nil
 --           how = "wall" (comes out of the land) or "ceiling" (flyers)
 --       find_pool(surface_index, x, y, r) -> {x, y}|nil
+--       sealed(surface_index, x, y, what) -> bool   a floor the host has sealed:
+--           what = "land" (flyers do not come down on it) or "rise" (nothing
+--           breaks out of the land there: crossings, storm-born wraiths)
 --     Functions it lacks fall back to the open-world defaults
 --     (scripts/host/defaults.lua).
 -- Hot questions never cross a mod boundary: is_open and pick_target are
@@ -21,6 +24,7 @@
 --   host.too_shallow(surface, x, y)
 --   host.emerge_point(surface, near, how, min_r, max_r)
 --   host.find_pool(surface, x, y, r)
+--   host.sealed(surface, x, y, what)
 --   host.blocking_names()                      entity names that close a tile
 --   host.rules()                               the merged host rules
 local open = require("scripts.host.open")
@@ -89,6 +93,22 @@ function host.emerge_point(surface, near, how, min_r, max_r)
         emerge_seen[key] = v
     end
     return v or nil
+end
+
+-- Sealed floor (the host's research decides, so it is asked at runtime).
+-- Cached for the tick like emerge points; without the host function nothing
+-- is sealed.
+local sealed_tick, sealed_seen = -1, {}
+function host.sealed(surface, x, y, what)
+    if not has("sealed") then return false end
+    if sealed_tick ~= game.tick then sealed_tick, sealed_seen = game.tick, {} end
+    local key = surface.index .. ":" .. math.floor(x) .. ":" .. math.floor(y) .. ":" .. what
+    local v = sealed_seen[key]
+    if v == nil then
+        v = remote.call(INTERFACE, "sealed", surface.index, x, y, what) == true
+        sealed_seen[key] = v
+    end
+    return v
 end
 
 function host.find_pool(surface, x, y, r)
