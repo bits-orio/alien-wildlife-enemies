@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.2.0
+Date: 2026-12-20
+  Features:
+    - Host mods can seal floor: flyers don't come down on it, and nothing breaks out of the ground there (the Magma Wyrm, the Gleba walker, Arc Wraiths born of lightning). Diggy uses this for its concrete and refined concrete.
+  Bugfixes:
+    - Fulgora's scrap skitters, Arc Wraiths and Scrap Mimics, and Aquilo's harriers, could appear right on top of their target when the host had no place for them to come from. They now stay away instead.
+---------------------------------------------------------------------------------------------------
 Version: 0.1.1
 Date: 2026-12-17
   Changes:
